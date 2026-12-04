@@ -187,7 +187,6 @@ materials/models/props_structures/roots/roots_radiant.vmat_c
 materials/models/props_structures/skeleton001.vmat_c
 materials/models/props_structures/team_portal_base_dire_tree.vmat_c
 materials/models/props_structures/team_portal_base_radiant_tree.vmat_c
-materials/models/props_structures/temple_stairs001.vmat_c
 materials/models/props_structures/torch001.vmat_c
 materials/models/props_structures/universal_vines_fade_001.vmat_c
 materials/models/props_structures/universal_vines001.vmat_c
@@ -610,3 +609,7 @@ models/props_wildlife/wildlife_spider001.vmdl_c
 models/props_wildlife/wildlife_turtle001.vmdl_c
 models/props_wildlife/wildlife_varmint003.vmdl_c
 models/props_winter/present.vmdl_c
+
+#if:remove_stairs
+materials/models/props_structures/temple_stairs001.vmat_c
+#endif

@@ -190,7 +190,7 @@ def test_prelaunch_standalone_no_args():
     mock_file.__exit__.return_value = None
 
     with (
-        mock_patch.object(minify_main, "run_patch"),
+        mock_patch.object(patch_mod, "patcher"),
         mock_patch.object(minify_main.utils, "open_utf8R", return_value=mock_file),
         mock_patch("subprocess.Popen") as mock_popen,
     ):
@@ -210,7 +210,7 @@ def test_prelaunch_with_trailing_game_args(tmp_path):
     mock_proc.wait.return_value = 0
 
     with (
-        mock_patch.object(minify_main, "run_patch"),
+        mock_patch.object(patch_mod, "patcher"),
         mock_patch.object(minify_main.utils, "open_utf8R", return_value=mock_file),
         mock_patch.object(base, "original_cwd", str(tmp_path), create=True),
         mock_patch("subprocess.Popen", return_value=mock_proc) as mock_popen,
@@ -239,6 +239,34 @@ def test_prelaunch_runs_bulk_script_when_version_matches():
     mock_bulk.assert_any_call("prelaunch")
 
 
+def test_prelaunch_runs_patch_with_real_defaults():
+    class FakeFile:
+        def __init__(self, text):
+            self.text = text
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def read(self):
+            return self.text
+
+    def fake_open(path, *args, **kwargs):
+        return FakeFile("version_123" if str(path) == base.dota_steam_inf_cache else "version_456")
+
+    with (
+        mock_patch.object(minify_main.utils, "open_utf8R", side_effect=fake_open),
+        mock_patch.object(patch_mod, "patcher") as mock_patcher,
+        mock_patch.object(minify_main._config, "set"),
+    ):
+        result = runner.invoke(app, ["prelaunch"])
+
+    assert result.exit_code == 0
+    mock_patcher.assert_called_once_with()
+
+
 def test_prelaunch_handles_launch_error():
     mock_file = MagicMock()
     mock_file.read.return_value = "version_123"
@@ -246,7 +274,7 @@ def test_prelaunch_handles_launch_error():
     mock_file.__exit__.return_value = None
 
     with (
-        mock_patch.object(minify_main, "run_patch"),
+        mock_patch.object(patch_mod, "patcher"),
         mock_patch.object(minify_main.utils, "open_utf8R", return_value=mock_file),
         mock_patch("subprocess.Popen", side_effect=OSError("Exec format error")),
     ):

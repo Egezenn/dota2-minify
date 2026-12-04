@@ -20,7 +20,7 @@ from core import base, config, constants, fs, log, mods_shared, output, registry
 from patch import (
     blacklist,
     manifest_utils,
-    util,
+    utils as patch_utils,
     remap_processor,
     replacer,
     styling,
@@ -51,12 +51,12 @@ def patcher(number: int = 66, mods_string: Optional[str] = None):
         explicit_mods_set = set()
 
         if mods_string is not None:
-            requested_mods = util.parse_mods_string(mods_string)
+            requested_mods = patch_utils.parse_mods_string(mods_string)
             if not requested_mods:
                 output.add_text("No mods specified in --mods-string.", msg_type="error")
                 return
 
-            explicit_mods, missing_mods = util.select_mods(requested_mods, constants.mods_with_order)
+            explicit_mods, missing_mods = patch_utils.select_mods(requested_mods, constants.mods_with_order)
             if missing_mods:
                 output.add_text(f"Unknown mod(s) in --mods-string: {', '.join(missing_mods)}", msg_type="error")
                 return
