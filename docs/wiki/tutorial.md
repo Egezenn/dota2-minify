@@ -23,11 +23,16 @@ You can view information about a mod on their respective `Details` page. You can
 
 Steam may restart while Minify is adjusting your Dota2 launch options. Then you're good to go!
 
-> [!INFO]
+> [!WARNING]
 > You may see some mods grayed out/untickable. For these, you need the [Workshop DLC](troubleshooting_faq.md?id=workshop-tools-dlc).
 
 ## Installing mods
 
 You can find more mods, plugins and themes with the included browser plugins.
+
+You may also drop a vpk file or mod folder into `mods`.
+
+> [!WARNING]
+> Mods and plugins can execute `Python` code. Be wary of the contents of the mods/plugins you're installing manually and [where you're installing Minify from](troubleshooting_faq.md?id=safety).
 
 <!-- TODO: settings, pictures.. -->
