@@ -1,0 +1,472 @@
+#TopBarMinify {
+  width: 164px;
+}
+.AspectRatio4x3 #TopBarMinify {
+  width: 118px;
+}
+
+/* The stock bar includes the last page's highlight. Clear it while Minify owns the selection. */
+.MinifyDashboardActive #TopBarContent #TopBarBackground {
+  background-image: url("s2r://panorama/images/topbar/topbar_small_png.vtex");
+  transition-duration: 0s;
+}
+
+.HighResTopBar .MinifyDashboardActive #TopBarContent #TopBarBackground,
+.HighResTopBar.MinifyDashboardActive #TopBarContent #TopBarBackground {
+  background-image: url("s2r://panorama/images/topbar/topbar_png.vtex");
+}
+
+.AspectRatio4x3 .MinifyDashboardActive #TopBarContent #TopBarBackground,
+.AspectRatio4x3.MinifyDashboardActive #TopBarContent #TopBarBackground {
+  background-image: url("s2r://panorama/images/topbar/topbar_small_4x3_png.vtex");
+}
+
+.MinifyDashboardActive #TopBarMinify:selected {
+  background-image: url("file://{images}/minify/tab_selected.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.MinifyDashboardActive #TopBarMinify:selected Label {
+  color: #ffffff;
+  text-shadow: 0px 0px 10px 1.5 #6b9ac8b0;
+}
+
+.MinifyDashboardActive #DashboardPages,
+.MinifyDashboardActive #TopBarSecondaryContainer,
+.MinifyDashboardActive #FriendMenuContainer,
+.MinifyDashboardActive #SocialControls {
+  visibility: collapse;
+}
+
+#MinifyDashboardPage {
+  visibility: collapse;
+  width: 100%;
+  height: 100%;
+  margin-top: 60px;
+  margin-bottom: 78px;
+  background-color: #101926;
+}
+
+#MinifyDashboardPage.PageVisible {
+  visibility: visible;
+}
+
+.MinifyBackdrop {
+  width: 100%;
+  height: 100%;
+  background-image: url("s2r://panorama/images/events/dark_carnival/backgrounds/sky_background_png.vtex");
+  background-size: cover;
+  background-position: center center;
+  opacity: 0.77;
+}
+
+.MinifyBackdropShade {
+  width: 100%;
+  height: 100%;
+  background-color: gradient(linear, 0% 0%, 100% 100%, from(#08121c28), color-stop(0.62, #10192540), to(#050b13c0));
+}
+
+.MinifyCanvas {
+  width: 93%;
+  max-width: 1620px;
+  height: 864px;
+  horizontal-align: center;
+  vertical-align: center;
+  flow-children: down;
+}
+
+.MinifyBody,
+.MinifyLower {
+  width: 100%;
+  height: fill-parent-flow(1);
+  flow-children: right;
+}
+
+.MinifyMain {
+  width: fill-parent-flow(1);
+  height: 100%;
+  flow-children: down;
+}
+
+.MinifyFrame {
+  width: 100%;
+  background-color: #111e29;
+  border: 1px solid #7692a04d;
+  border-top: 1px solid #d2b57999;
+  box-shadow: #03070bb0 0px 5px 16px 0px;
+}
+
+.MinifyHero {
+  height: 242px;
+  border-top: 2px solid #e9be75;
+  margin-bottom: 18px;
+}
+
+.MinifyHeroArt {
+  width: 100%;
+  height: 100%;
+  background-image: url("s2r://panorama/images/events/crownfall/backgrounds/the_eyrie_hero_art_png.vtex");
+  background-size: cover;
+  background-position: center 40%;
+}
+
+.MinifyHeroShade {
+  width: 100%;
+  height: 100%;
+  background-color: gradient(
+    linear,
+    0% 0%,
+    100% 0%,
+    from(#09131ffc),
+    color-stop(0.37, #0d1b29ec),
+    color-stop(0.67, #14233255),
+    to(#13202a12)
+  );
+}
+
+.MinifyBrand {
+  margin: 25px 0px 0px 28px;
+  flow-children: right;
+}
+
+.MinifyLogo {
+  width: 64px;
+  height: 64px;
+  margin-right: 18px;
+  border: 1px solid #e7bd79;
+  box-shadow: #00000099 0px 3px 10px 0px;
+}
+
+.MinifyHeroTitle,
+.MinifyHeading {
+  color: #fff1d2;
+  text-transform: uppercase;
+  text-shadow: 0px 2px 8px 2 #000000cc;
+}
+
+.MinifyHeroTitle {
+  vertical-align: center;
+  font-size: 44px;
+  letter-spacing: 4px;
+}
+
+.MinifyHeroDescription {
+  margin: 102px 0px 0px 28px;
+  width: 555px;
+  height: 56px;
+  font-size: 22px;
+  color: #e5ebf0;
+  white-space: normal;
+  text-overflow: shrink;
+  text-shadow: 0px 1px 4px 1 #03090f;
+}
+
+.MinifyHeading {
+  font-size: 27px;
+  letter-spacing: 1.7px;
+}
+
+.MinifyNews {
+  width: fill-parent-flow(1);
+  height: 100%;
+  flow-children: down;
+}
+
+.MinifyResources {
+  width: 42%;
+  min-width: 430px;
+  height: 100%;
+  margin-left: 18px;
+  flow-children: down;
+}
+
+.MinifyGuides,
+.MinifySupport {
+  height: fill-parent-flow(1);
+  flow-children: down;
+}
+
+.MinifySupport {
+  margin-top: 18px;
+}
+
+.MinifyIllustration {
+  width: 100%;
+  height: 110px;
+}
+
+.MinifyCardArt {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center center;
+  transition-property: brightness;
+  transition-duration: 0.22s;
+}
+
+.MinifyIllustration:hover .MinifyCardArt {
+  brightness: 1.16;
+}
+.MinifyNews .MinifyCardArt {
+  background-image: url("s2r://panorama/images/events/crownfall/dashboard/act3_image_png.vtex");
+}
+.MinifyGuides .MinifyCardArt {
+  background-image: url("s2r://panorama/images/events/map_update/dashboard_map_room_psd.vtex");
+  background-position: center top;
+}
+.MinifySupport .MinifyCardArt {
+  background-image: url("s2r://panorama/images/events/crownfall/dashboard/act2_image_png.vtex");
+  background-position: center 35%;
+}
+
+.MinifyTreasure {
+  horizontal-align: right;
+  margin-right: 18px;
+  width: 114px;
+  height: 114px;
+  background-image: url("s2r://panorama/images/events/dark_carnival/overworld/rewards/reward_treasure_large_png.vtex");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.MinifyFade {
+  width: 100%;
+  height: 100%;
+  background-color: gradient(
+    linear,
+    0% 0%,
+    0% 100%,
+    from(#111e2900),
+    color-stop(0.35, #111e2918),
+    color-stop(0.73, #111e29c9),
+    to(#111e29)
+  );
+}
+
+.MinifyIllustration .MinifyHeading {
+  vertical-align: bottom;
+  margin: 0px 0px 8px 22px;
+}
+
+.MinifyCopy {
+  width: 100%;
+  height: fill-parent-flow(1);
+  margin: 2px 22px 4px 22px;
+  color: #d0dce4;
+  font-size: 20px;
+  white-space: normal;
+  text-overflow: shrink;
+}
+
+/* Let long release notes scroll without moving the header or footer. */
+#MinifyReleases,
+#MinifyInstalledModList {
+  width: 100%;
+  height: fill-parent-flow(1);
+  flow-children: down;
+  overflow: squish scroll;
+}
+
+#MinifyReleases {
+  margin: 2px 10px 16px 22px;
+  padding-right: 12px;
+}
+
+.MinifyEntry {
+  width: 100%;
+  flow-children: down;
+  padding-bottom: 15px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #7393ac40;
+}
+
+.MinifyEntryHeader {
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+.MinifyVersion {
+  color: #ffd68c;
+  font-size: 24px;
+  font-weight: semi-bold;
+}
+
+.MinifyEntryDate {
+  horizontal-align: right;
+  vertical-align: center;
+  color: #95b1c5;
+  font-size: 17px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.MinifyNotes,
+.MinifyEmpty {
+  width: 100%;
+  white-space: normal;
+  font-size: 20px;
+  color: #cedce5;
+}
+
+.MinifySection {
+  width: 100%;
+  font-size: 21px;
+  font-weight: semi-bold;
+  color: #f3e5c7;
+  margin-top: 8px;
+  margin-bottom: 3px;
+}
+
+.MinifySidebar {
+  width: 392px;
+  height: 100%;
+  margin-left: 18px;
+  flow-children: down;
+  background-color: gradient(linear, 0% 0%, 100% 100%, from(#1d3341), to(#0a1521));
+  border-top-color: #a7c5cb99;
+}
+
+.MinifySidebarHeader {
+  width: 100%;
+  height: 76px;
+  background-color: gradient(linear, 0% 0%, 100% 0%, from(#2e4957a0), to(#162535a0));
+  border-bottom: 1px solid #90bdc455;
+}
+
+.MinifySidebarHeader .MinifyHeading {
+  vertical-align: center;
+  margin-left: 22px;
+  font-size: 25px;
+}
+#MinifyCount {
+  horizontal-align: right;
+  vertical-align: center;
+  margin-right: 22px;
+  font-weight: semi-bold;
+  font-size: 25px;
+  color: #ffd68c;
+}
+
+#MinifyInstalledModList {
+  margin: 9px 8px 10px 20px;
+  padding-right: 12px;
+}
+.MinifyMod {
+  width: 100%;
+  min-height: 43px;
+  padding: 6px 0px;
+  border-bottom: 1px solid #85b0c521;
+  flow-children: right;
+}
+
+.MinifyMod:hover {
+  background-color: #87c1d30c;
+  brightness: 1.2;
+}
+
+.MinifyCheck {
+  width: 19px;
+  height: 19px;
+  margin-right: 12px;
+  vertical-align: center;
+  background-image: url("s2r://panorama/images/control_icons/24px/check_circle.vsvg");
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+  wash-color: #7cd8bb;
+}
+
+.MinifyModName {
+  width: fill-parent-flow(1);
+  vertical-align: center;
+  color: #e0ebed;
+  font-size: 20px;
+  white-space: normal;
+}
+
+/* Panorama centers the label independently of the button's padding. */
+.MinifyActions {
+  width: 100%;
+  height: 48px;
+  margin: 0px 22px 20px 22px;
+  flow-children: right;
+}
+
+.MinifyHero .MinifyActions {
+  width: 496px;
+  vertical-align: bottom;
+  margin: 0px 0px 24px 28px;
+}
+
+.MinifyActions .MinifyAction {
+  width: fill-parent-flow(1);
+  min-width: 0px;
+  height: 48px;
+  padding: 0px;
+}
+
+.MinifyActions .MinifySecond {
+  margin-left: 12px;
+}
+
+.MinifyActions .MinifyAction Label {
+  horizontal-align: center;
+  vertical-align: center;
+  text-align: center;
+  max-width: 96%;
+  margin: 0px;
+  padding: 0px;
+  font-family: Radiance;
+  font-size: 19px;
+  font-weight: semi-bold;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-overflow: shrink;
+  text-shadow: 0px 1px 3px 1 #000000cc;
+}
+
+.MinifyFooter {
+  width: 100%;
+  height: 48px;
+  margin-top: 14px;
+  padding: 0px 18px;
+  background-color: #09121bc9;
+  border-top: 1px solid #7494a750;
+}
+
+.MinifyCredits {
+  vertical-align: center;
+  color: #a9bfcd;
+  font-size: 17px;
+}
+
+.MinifyFooterLinks {
+  horizontal-align: right;
+  vertical-align: center;
+  flow-children: right;
+}
+
+.MinifyFooterLink {
+  margin-left: 22px;
+}
+.MinifyFooterLink Label {
+  color: #d1dbdd;
+  font-size: 18px;
+}
+.MinifyFooterLink:hover Label {
+  color: #ffda96;
+}
+
+.AspectRatio4x3 .MinifyCanvas {
+  width: 96%;
+}
+.AspectRatio4x3 .MinifySidebar {
+  width: 336px;
+}
+.AspectRatio4x3 .MinifyModName {
+  font-size: 18px;
+}
+.AspectRatio4x3 .MinifyActions .MinifyAction Label {
+  font-size: 18px;
+}

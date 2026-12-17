@@ -15,7 +15,7 @@ import vpk
 
 import conditions
 import helper
-from core import base, config, constants, fs, log, mods_shared, output, registry, steam, utils
+from core import base, config, constants, fs, log, mods_shared, output, registry, steam
 
 from patch import (
     blacklist,
@@ -29,6 +29,9 @@ from patch import (
     vpk_utils,
     xml_utils,
 )
+
+# Import patch.utils above before binding the package attribute to core.utils.
+from core import utils
 
 dota_version_changed = False
 
@@ -62,6 +65,9 @@ def patcher(number: int = 66, mods_string: Optional[str] = None):
                 return
 
             explicit_mods_set = set(explicit_mods)
+            # Include the built-in dashboard even for a one-off CLI selection.
+            if mods_shared.HOME_MENU in constants.mods_with_order:
+                explicit_mods_set.add(mods_shared.HOME_MENU)
             mod_list = [mod for mod in constants.mods_with_order if mod in explicit_mods_set]
         else:
             mods_shared.enforce_locale_mod_states()
@@ -184,6 +190,7 @@ def patcher(number: int = 66, mods_string: Optional[str] = None):
                 plugin.on_pre_build(mod_list)
 
         game_contents_file_init = False
+        mods_shared.active_mods.clear()
         for folder in mod_list:
             mod_path = os.path.join(base.mods_dir, folder)
             mod_cfg = manifest_utils.get_mod(mod_path)
@@ -277,6 +284,8 @@ def patcher(number: int = 66, mods_string: Optional[str] = None):
                             mod_cfg=mod_cfg,
                             mod_settings=config.get_mod(folder),
                         )
+
+                    mods_shared.active_mods[folder] = mod_cfg
 
             except Exception:
                 log.write_warning()
