@@ -1,0 +1,17 @@
+[
+  {
+    "tag_name": "Minify-v2.0.2",
+    "published_at": "2026-11-21",
+    "body": "Minor bug fixes"
+  },
+  {
+    "tag_name": "Minify-v2.0.1",
+    "published_at": "2026-11-18",
+    "body": "- Bumped [Source2Viewer-CLI](https://github.com/ValveResourceFormat/ValveResourceFormat) for newer KV3 types that came with 7.42\r\n- New accent along with the icon"
+  },
+  {
+    "tag_name": "Minify-v2",
+    "published_at": "2026-11-05",
+    "body": "Thanks to [Weblate](https://weblate.org/) and [SignPath](https://signpath.org/) for sponsoring us!\r\n## What's new?\r\n- Signed executables for Windows\r\n- Localizations with Weblate\r\n- New Web based interface\r\n- Plugin support, [D2PFX](https://github.com/h6rd/Dota2PornFxWeb) and [Community](https://github.com/Dota-Modding-Community/community) plugins\r\n- Theming support\r\n- Script hooks now respect order\r\n- Metadata on created VPKs can be opted out (normal uninstall will fail if so)\r\n- Site and releases are now mirrored to [Codeberg](https://egezenn.codeberg.page/dota2-minify/) and prompt to jump when a mirror can't be reached #158\r\n- CLI support with `patch` `prelaunch` (runs checks before Dota2 launch to fix/do something if needed) `config` `mods` `uninstall` commands\r\n- Mod manifests, variable support and enhancements for all methods and customization for mods.\r\n- `boot.vcfg` is repaired if tampered\r\n- [Minimal `resourcecompiler`](https://github.com/Dota-Modding-Community/workshoptools) download\r\n- Added VPK chunking to support sizes beyond 2.2GB+\r\n- Fix bugs and add stuff\r\n## Mods\r\n- New mods:\r\n    - #DevTool\r\n    - #English Fix\r\n    - Mute Default Kill Spree Sounds\r\n- Custom Background: Seperated into Image / Video, added file pickers\r\n- Custom Fonts: Proper font hijacking\r\n- Remove Foliage: Updated for 7.41 #144, fixed trees going missing with a new method\r\n- Mute Voice Line Sounds: Mutes voice lines that are normal hero lines\r\n- Revamp Hero Grid Layout: Muted card hover sounds\r\n- Misc Optimization: Added courier particle disables #158\r\n\r\nDonations are available via [GitHub Sponsors](https://github.com/sponsors/Egezenn), [BuyMeACoffee](https://buymeacoffee.com/egezenn)"
+  }
+]
