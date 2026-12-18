@@ -1,5 +1,11 @@
 [
   {
+    "time": "1747353600+",
+    "title": "A note",
+    "text": "Dota 2 Minify is free forever and will never have exclusive or premium features.\n\nI picked up the maintenance of this project because I wanted such a tool to continue existing, not have the community deal with private tools. If you'd like to see more features and continued development, donations are a huge part of the motivation. While the services this software requires have no cost, maintenance comes out of my own pocket and headspace.\n\nIf you enjoyed the software, please consider donating.\n\nThanks, Ege",
+    "urls": ["https://github.com/sponsors/Egezenn", "https://buymeacoffee.com/egezenn"]
+  },
+  {
     "time": "1796083200-",
     "text": "Minify v2 is available!",
     "urls": ["https://egezenn.github.io/dota2-minify/"],

@@ -62,6 +62,17 @@
 - **Plugin friendly**: Develop plugins on `plugins/` that can work alongside the base application
 - **Theming support**: Create a new look for the application with a stylesheet on `themes/`
 
+## Support
+
+Dota 2 Minify is free forever and will never have exclusive or premium features.
+
+I picked up the maintenance of this project because I wanted such a tool to continue existing, not have the community deal with private tools. If you'd like to see more features and continued development, donations are a huge part of the motivation. While the services this software requires have no cost, maintenance comes out of my own pocket and headspace.
+
+If you enjoyed the software, please consider donating below:
+
+- [GitHub Sponsors](https://github.com/sponsors/Egezenn)
+- [Buy Me a Coffee](https://buymeacoffee.com/egezenn)
+
 ## Thanks
 
 This project wouldn't be available without the work of the community. Thanks to everyone that has contributed to the project over at GitHub and Discord!
