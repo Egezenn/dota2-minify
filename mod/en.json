@@ -1,6 +1,5 @@
 {
-  "#DevTools": "XML dumping utilities, WIP.\n\nNot the actual source, transpiled TypeScript.",
-  "Auto Accept Match": "Automatically accepts the match dialog after `0-40` seconds of delay. Delay is adjustable through settings panel.\n\n> [!WARNING]\n> Defaults to `10` if workshop tools aren't installed.",
+  "Auto Accept Match": "Automatically accepts the match dialog after `0-40` seconds of delay. Delay is adjustable through settings panel.",
   "Custom Backgrounds": "Replaces most backgrounds.\n\nDrop an image or video named `background.<ext>` into the `config` folder. By default, it uses an image from Dota.\n\nFormats below will be automatically converted if the tool exists:\n\n- `magick`: `.jpg`, `.jpeg`, `.webp` (converted to `.png`)\n- `ffmpeg`: `.mp4` (converted to `.webm`)",
   "Custom Fonts": "Changes every font being used with:\n\n- A font dropped to config as `font.<t|otf>`\n- The font string in the config, finds the equalivent font from your system\n\n> [!WARNING]\n> Some fonts may cause problems.",
   "Custom Hero Grids": "Imports custom hero grids (without breaking your own) from a remote source or a local configuration file into your Dota 2 hero grid selection.\n\nAvailable for viewing at https://egezenn.github.io/dota2-precompiled-grids\n\nYou can drop your own `hero_grid_config.json` into the mod's `config` folder to use it instead of the remote version.",
@@ -27,7 +26,7 @@
   "Revamp Hero Grid Layout": "Makes hero cards bigger.\nRemoves hero movies that appear on card hovers, badges and similiar heroes row.",
   "Revert Ping Sounds": "Reverts pings sounds to their pre `7.39` patch sounds.\n\nNew sounds are replaced to:\n\n- `ping_heart` = `ping`\n- `ping_enemy_ward` = `ping_warning`\n- `ping_need_ward` = `ping`",
   "Show NetWorth": "Shows your current networth in the quick stats panel.",
-  "Stat Site Buttons": "Adds 3rd party website links (dotabuff, stratz, opendota) to the profiles of other players and matches.",
+  "Stat Site Buttons": "Adds 3rd party website links (dotabuff, stratz, opendota, dota2protracker) to the profiles of other players, matches and shop's guide section.",
   "Transparent HUD": "Makes most in-game HUD elements transparent, removes some useless features.\n\n> [!WARNING]\n> While it's somewhat compatible with other HUDs, default is recommended.",
   "Tree Mod": "Turns all trees into small circle bushes.\n\n> [!WARNING]\n> Default terrain is required.",
   "User Styles": "Add your own / modify & remove existing style snippets here.\n\nThese snippets might not be desirable for the majority. So read through what the snippet does and enable with caution."
