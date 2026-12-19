@@ -61,11 +61,22 @@ def get_json_from_weblate(lang: str) -> dict:
         return {}
 
 
+def is_git_ignored(path: Path) -> bool:
+    """Return True if the path is ignored by git."""
+    rel = path.relative_to(REPO_ROOT).as_posix()
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", "--", rel],
+        cwd=REPO_ROOT,
+        capture_output=True,
+    )
+    return result.returncode == 0
+
+
 def mod_dirs() -> list[Path]:
     if not MODS_DIR.is_dir():
         print(f"Warning: {MODS_DIR} not found. Check out the main branch first.")
         return []
-    return sorted(path for path in MODS_DIR.iterdir() if path.is_dir())
+    return sorted(path for path in MODS_DIR.iterdir() if path.is_dir() and not is_git_ignored(path))
 
 
 def parse_language_sections(path: Path) -> dict[str, str]:
