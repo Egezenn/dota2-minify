@@ -436,10 +436,7 @@ particles/items3_fx/glimmer_cape_initial_flash_ember.vpcf_c
 particles/items3_fx/glimmer_cape_initial_flash_smoke.vpcf_c
 particles/items3_fx/iron_talon_active_hit_a.vpcf_c
 particles/items3_fx/iron_talon_active_hit_b.vpcf_c
-particles/items3_fx/lotus_orb_highlight1.vpcf_c
-particles/items3_fx/lotus_orb_plasma.vpcf_c
 particles/items3_fx/lotus_orb_reflect_embers.vpcf_c
-particles/items3_fx/lotus_orb_shell_warp_endcap.vpcf_c
 particles/items3_fx/mage_slayer_debuff_cloud.vpcf_c
 particles/items3_fx/mage_slayer_debuff_explosion_core_b.vpcf_c
 particles/items3_fx/mage_slayer_debuff_explosion_core.vpcf_c

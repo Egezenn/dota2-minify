@@ -11,7 +11,7 @@ echo "[1/8] Syncing dependencies..."
 uv sync --group dev
 
 echo "[2/8] Installing web dependencies..."
-npm --prefix Minify/ui/web ci
+npm --prefix Minify/ui/web install
 
 echo "[3/8] Checking Python formatting (ruff)..."
 uv run ruff format Minify tests --check

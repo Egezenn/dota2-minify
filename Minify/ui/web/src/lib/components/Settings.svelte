@@ -225,9 +225,9 @@
                   {getSettingLabel(item)}
                   {#if item.info}
                     <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                      <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                      <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                    </span>
                   {/if}
                 </span>
                 <input
@@ -243,9 +243,9 @@
                   {getSettingLabel(item)}
                   {#if item.info}
                     <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                      <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                      <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                    </span>
                   {/if}
                 </span>
                 <select
@@ -268,9 +268,9 @@
                   {getSettingLabel(item)}
                   {#if item.info}
                     <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                      <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                      <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                    </span>
                   {/if}
                 </span>
                 <input
@@ -295,9 +295,9 @@
                   {getSettingLabel(item)}
                   {#if item.info}
                     <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                      <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                      <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                    </span>
                   {/if}
                 </span>
                 <div class="slider-group">
@@ -325,9 +325,9 @@
                   {getSettingLabel(item)}
                   {#if item.info}
                     <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                      <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                      <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                    </span>
                   {/if}
                 </span>
                 <div class="color-picker-group">
@@ -351,9 +351,9 @@
                   {getSettingLabel(item)}
                   {#if item.info}
                     <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                      <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                      <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                    </span>
                   {/if}
                 </span>
                 <div class="list-container">
@@ -392,9 +392,9 @@
                   {getSettingLabel(item)}
                   {#if item.info}
                     <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                      <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                      <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                    </span>
                   {/if}
                 </span>
                 <button class="btn-action" on:click={() => runModFunction(item)}> Run Function </button>
@@ -416,9 +416,9 @@
                       <span class="setting-text">{getSettingLabel(item)}</span>
                       {#if item.info}
                         <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                          <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                          <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                        </span>
                       {/if}
                     </label>
                   {:else if item.type === "combo"}
@@ -427,9 +427,9 @@
                         {getSettingLabel(item)}
                         {#if item.info}
                           <span class="info-wrap">
-                    <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
-                    <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
-                  </span>
+                            <span class="info-icon" aria-label={getSettingInfo(item)} tabindex="0">i</span>
+                            <span class="info-tooltip" role="tooltip">{getSettingInfo(item)}</span>
+                          </span>
                         {/if}
                       </span>
                       <select

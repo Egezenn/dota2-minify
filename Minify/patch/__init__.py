@@ -395,9 +395,7 @@ def patcher(number: int = 66, mods_string: Optional[str] = None):
 
             if launch_needs_fix or prelaunch_needs_fix:
                 steam_name = os.path.basename(steam.steam_executable_path)
-                steam_running = any(
-                    p.info.get("name") == steam_name for p in psutil.process_iter(attrs=["name"])
-                )
+                steam_running = any(p.info.get("name") == steam_name for p in psutil.process_iter(attrs=["name"]))
 
                 if steam_running:
                     if base.is_win:
