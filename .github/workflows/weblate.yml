@@ -1,0 +1,28 @@
+name: Sync Weblate
+
+on:
+  push:
+    branches: [main, weblate]
+    paths:
+      - "Minify/locales/**/*.json"
+      - "Minify/plugins/**/locales/**/*.json"
+  workflow_dispatch:
+
+jobs:
+  update-repository:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Weblate repository update
+        env:
+          WEBLATE_TOKEN: ${{ secrets.WEBLATE_TOKEN }}
+          WEBLATE_URL: ${{ vars.WEBLATE_URL || 'https://hosted.weblate.org' }}
+        run: |
+          set -euo pipefail
+          : "${WEBLATE_TOKEN:?WEBLATE_TOKEN secret is required}"
+
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 \
+            --request POST \
+            --header "Authorization: Token ${WEBLATE_TOKEN}" \
+            --data-urlencode "operation=pull" \
+            "${WEBLATE_URL}/api/projects/dota2-minify/repository/"

@@ -77,12 +77,16 @@ declare global {
         get_settings: () => Promise<{
           schema: Array<{
             key: string;
+            value_key?: string;
             text: string;
             type: string;
             default?: any;
             mod?: string | null;
-            mod_display_name?: string;
+            mod_display_name?: string | null;
+            plugin?: string | null;
             force?: boolean;
+            advanced?: boolean;
+            info?: string;
             items?: Array<string | { value: string; label: string }>;
             var_type?: "int" | "float";
             step?: number;

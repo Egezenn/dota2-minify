@@ -38,7 +38,8 @@
       "key": "d2pfx_auto_refresh_catalogue",
       "text": "&setting_d2pfx_auto_refresh_catalogue",
       "default": true,
-      "type": "checkbox"
+      "type": "checkbox",
+      "info": "&info_d2pfx_auto_refresh_catalogue"
     }
   ]
 }

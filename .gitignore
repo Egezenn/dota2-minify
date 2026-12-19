@@ -47,6 +47,7 @@ steam_appid.txt
 !Minify/mods/Mute Taunt Sounds
 !Minify/mods/Mute Voice Line Sounds
 !Minify/mods/OpenDotaGuides Guides
+!Minify/mods/Random Tweaks
 !Minify/mods/Remove Foliage
 !Minify/mods/Remove Hero Renders
 !Minify/mods/Remove Main Menu Background
@@ -63,7 +64,6 @@ steam_appid.txt
 !Minify/mods/Stat Site Buttons
 !Minify/mods/Transparent HUD
 !Minify/mods/Tree Mod
-!Minify/mods/User Styles
 Minify/mods/#English Fix/compile/
 Minify/mods/Auto Accept Match/files/panorama/layout/popups/popup_accept_match.vxml_c
 Minify/mods/Custom Background Image/*.jpe?g

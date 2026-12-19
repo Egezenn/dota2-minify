@@ -165,6 +165,10 @@ class ConfigService:
             "default": default_val,
         }
 
+        info = item.get("info")
+        if info:
+            schema_entry["info"] = str(info)
+
         if item.get("advanced") is True:
             schema_entry["advanced"] = True
 

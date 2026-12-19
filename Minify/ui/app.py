@@ -124,6 +124,7 @@ class Api:
             webbrowser.open(base.github_io)
             return False
 
+        import subprocess
         import tempfile
         import threading
         import time
@@ -148,7 +149,10 @@ class Api:
                 time.sleep(2)
                 output.add_text("Launching installer and closing Minify...")
                 try:
-                    os.startfile(installer_path)
+                    subprocess.Popen(
+                        [installer_path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CLOSEAPPLICATIONS"],
+                        close_fds=True,
+                    )
                 except Exception as e:
                     log.write_crashlog(f"Failed to launch installer: {e}")
                     output.add_text(f"Failed to launch installer: {e}", msg_type="error")
