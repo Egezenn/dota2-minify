@@ -14,6 +14,8 @@ body:
       options:
         - label: I have searched the existing issues.
           required: true
+        - label: It's not a hardware related issue. See <https://egezenn.github.io/dota2-minify/wiki/#/troubleshooting_faq?id=crashes-related-to-source2viewer-cliresourcecompiler>
+          required: true
         - label: I've downloaded a release from https://github.com/Egezenn/dota2-minify/releases or cloned the source.
           required: true
         - label: I can read.

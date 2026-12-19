@@ -7,7 +7,7 @@
 1. **Fork and Clone**:
 
    ```shell
-   git clone https://github.com/Egezenn/dota2-minify
+   git clone https://github.com/Egezenn/dota2-minify --depth 1
    cd dota2-minify
    ```
 

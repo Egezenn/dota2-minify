@@ -23,6 +23,7 @@ declare global {
         >;
         is_patching: () => Promise<boolean>;
         is_debug_env: () => Promise<boolean>;
+        is_frozen: () => Promise<boolean>;
         get_version: () => Promise<string>;
         perform_update: (url: string) => Promise<boolean>;
         get_mods: () => Promise<
@@ -76,12 +77,16 @@ declare global {
         get_settings: () => Promise<{
           schema: Array<{
             key: string;
+            value_key?: string;
             text: string;
             type: string;
             default?: any;
             mod?: string | null;
-            mod_display_name?: string;
+            mod_display_name?: string | null;
+            plugin?: string | null;
             force?: boolean;
+            advanced?: boolean;
+            info?: string;
             items?: Array<string | { value: string; label: string }>;
             var_type?: "int" | "float";
             step?: number;

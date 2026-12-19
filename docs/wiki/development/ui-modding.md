@@ -4,7 +4,7 @@ This file is a list of VCSS paths and styling that will be appended to them.
 By the nature of this method modifications done here may break the original XML or CSS that gets updated resulting in a bad layout.  
 In such cases, a repatch or a slight modification is required.
 
-If you encounter errors while patching, it's most likely that your CSS is invalid or the path is wrong. Check [`logs/resourcecompiler.txt`](Minify/logs/resourcecompiler.txt) for more information.
+If you encounter errors while patching, it's most likely that your CSS is invalid or the path is wrong. Check `logs/resourcecompiler.txt` in the Minify folder for more information.
 
 For Source 2 flavored CSS properties, refer to: [Valve Developer Community Wiki](https://developer.valvesoftware.com/wiki/Dota_2_Workshop_Tools/Panorama/CSS_Properties).  
 To live inspect the layout, open the workshop tools and press <kbd>F6</kbd> and select the element you'd like to select from the XML.
@@ -50,6 +50,22 @@ You can use it in your `styling.css`:
 }
 ```
 
+### Conditional Styling
+
+Rules can be wrapped in `/* if:<setting> */` / `/* endif */` comments to apply
+them only when a setting from `manifest.json` is truthy. The blocks can be nested
+and are evaluated before the `/* g: */` / `/* c: */` path markers. A `checkbox`
+is the usual control for this:
+
+```css
+/* g:panorama/styles/main_styles */
+/* if:example_checkbox */
+.HeaderLabel {
+  color: red;
+}
+/* endif */
+```
+
 ## `xml.json`
 
 This file allows you to modify Valve's XML (Panorama) files dynamically. It uses a key-value structure where the key is the path to the XML file in the VPK (e.g., `panorama/layout/popups/popup_accept_match.xml`) and the value is a list of modification actions.
@@ -75,43 +91,42 @@ Example:
 
 Supported actions:
 
-| `add_script` | Adds a script include to the `<scripts>` section.                                        |
-| :----------- | :--------------------------------------------------------------------------------------- |
-| `src`        | Path to the script (e.g., `s2r://panorama/scripts/popups/popup_auto_accept_match.vjs`) |
+| Action              | Fields                            | Description                                       |
+| ------------------- | --------------------------------- | ------------------------------------------------- |
+| `add_script`        | `src`                             | Adds a script include to the `<scripts>` section. |
+| `add_style_include` | `src`                             | Adds a style include to the `<styles>` section.   |
+| `set_attribute`     | `selector`, `attribute`, `value`  | Sets an attribute on an element.                  |
+| `add_child`         | `selector`, `xml`                 | Appends an XML element to a parent.               |
+| `move_into`         | `selector`, `new_parent_selector` | Moves an element into a new parent.               |
+| `insert_after`      | `selector`, `xml`                 | Inserts an XML element after a target.            |
+| `insert_before`     | `selector`, `xml`                 | Inserts an XML element before a target.           |
 
-| `add_style_include` | Adds a style include to the `<styles>` section.                                    |
-| :------------------ | :--------------------------------------------------------------------------------- |
-| `src`               | Path to the style (e.g., `s2r://panorama/styles/popups/popup_accept_match.vcss_c`) |
+Selectors support a tag name, `#id`, `.class`, and `[attribute=value]` parts.
 
-| `set_attribute` | Sets an attribute on an element.   |
-| :-------------- | :--------------------------------- |
-| `selector`      | CSS-like selector for the element. |
-| `attribute`     | Name of the attribute to set.      |
-| `value`         | Value of the attribute.            |
+Every action can include `"if"` (alias `"condition"`) naming a setting from
+`manifest.json`; the action is skipped when that setting is falsy. All string
+values, including the file paths used as keys, support `<&setting_key>`
+interpolation:
 
-| `add_child` | Appends a child element to a parent. |
-| :---------- | :----------------------------------- |
-| `selector`  | CSS-like selector for the parent element. |
-| `xml`       | The XML string of the child element. |
-
-| `move_into`     | Moves an element into a new parent. |
-| :-------------- | :---------------------------------- |
-| `selector`      | CSS-like selector for the element to move. |
-| `new_parent_selector`  | CSS-like selector for the new parent element. |
-
-| `insert_after` | Inserts an element after a target element. |
-| :------------- | :----------------------------------------- |
-| `selector`     | CSS-like selector for the reference element. |
-| `xml`          | The XML string to insert.                  |
-
-| `insert_before` | Inserts an element before a target element. |
-| :-------------- | :------------------------------------------ |
-| `selector`      | CSS-like selector for the reference element. |
-| `xml`           | The XML string to insert.                   |
+```json
+{
+  "panorama/layout/popups/popup_accept_match.xml": [
+    {
+      "action": "set_attribute",
+      "selector": "PopupAcceptMatch",
+      "attribute": "onload",
+      "value": "AcceptMatchPopup()",
+      "if": "example_checkbox"
+    }
+  ]
+}
+```
 
 ## Mod Settings & Custom Buttons
 
-Mods can expose configurable settings to the user's **Settings Menu** via the `settings` array in `manifest.json`.
+Mods can expose configurable settings to the user's **Settings Menu** via the `settings` array in `manifest.json`. Supported types are `inputbox`, `checkbox`, `combo`, `number`, `slider`, `color`, `list`, and `button`.
+
+These settings can also drive conditional content in `blacklist.txt`, `styling.css`, `xml.json`, `replacer.json`, and `remap.json`, or be inserted with `<&key>`. See [Mod Structure](mod-structure.md) for the condition syntax.
 
 ### Custom Function Buttons
 

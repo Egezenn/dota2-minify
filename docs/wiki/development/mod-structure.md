@@ -13,7 +13,7 @@ mods
 │   │   └── <...>
 │   ├── manifest.json
 │   ├── notes.md
-│   ├── preview.jpg | preview.png
+│   ├── preview.jpg | preview.jpeg | preview.png | preview.webp | preview.gif
 │   ├── blacklist.txt
 │   ├── replacer.json
 │   ├── remap.json
@@ -40,23 +40,11 @@ mods
   "order": 1, // default is 1, ordered from negative to positive to resolve any conflicts
   "visual": true, // true by default, show it in the UI as a checkbox
   "skip_workshop_check": false, // false by default, if true the mod won't be disabled when workshop tools are missing (use it for mods that can still function without workshop capabilities)
-  "version": ">=1.13,<=1.14", // optional, enforces a Minify version requirement (supports operators: >=, <=, >, <, ==)
-
-  // presets system for custom mod settings
-  "presets": [
-    {
-      "name": "Example Preset",
-      "values": {
-        "example_inputbox": "preset_value",
-        "example_checkbox": true
-      }
-    }
-  ],
 
   // dynamically injects settings into the global Settings Menu
   "settings": [
     // key*: the internal name
-    // type*: inputbox, checkbox, combo, number, slider, color
+    // type*: inputbox, checkbox, combo, number, slider, color, list, button
     // text: string that gets displayed on the left of the input. falls back to key if not given
     // default: the default value to reset back to and start with. falls back to falsy values
     {
@@ -125,6 +113,8 @@ mods
 }
 ```
 
+Settings declared here can be used as conditions in the other mod files (`blacklist.txt`, `styling.css`, `xml.json`, `replacer.json`, and `remap.json`) and as `<&key>` placeholders. A condition is truthy when a setting is a checked `checkbox`, a non-zero `number`/`slider`, or any non-empty string other than `"false"`, `"0"`, `"no"`, `"off"`, `"null"`, or `"none"`.
+
 ### `files`|`files_uncompiled` directory
 
 `files` directory will drop the files put here into the pak that minify is going to create. These files should already be compiled.
@@ -137,23 +127,13 @@ If not specifically protected by Dota2, these files will override any game conte
 
 Displays information about a mod on `Details` window.
 
-An image is rendered at the top if the file `preview.jpg` (or `preview.png`) exists.
+An image is rendered at the top if one of `preview.jpg`, `preview.jpeg`, `preview.png`, `preview.webp`, or `preview.gif` exists.
 
 ```markdown
 <!-- LANG:EN -->
 
-Normal text supports `inline code` (pink) and https://example.com (orange).
-
-- This is a list item.
-- List items support `inline code` too.
-- And they support https://example.com as well.
-
-!!: This is an emphasized warning (Red & Large).
-!!: It supports `pink code` blocks.
-!!: And https://example.com links.
+**Example** _text_
 ```
-
-![notes](../../assets/example-notes.jpg)
 
 ### `blacklist.txt`
 
@@ -180,6 +160,28 @@ particles/base_attacks/ranged_goodguy_launch.vpcf_c
 **taunt.*\.vsnd_c
 ```
 
+#### Conditional entries
+
+Entries can be wrapped in nestable `#if:<setting>` / `#endif` blocks. The expression names a setting from `manifest.json`, and the block is kept only when that setting is truthy. This is normally used with a `checkbox`:
+
+```plaintext
+#if:example_checkbox
+particles/base_attacks/ranged_goodguy_launch.vpcf_c
+#endif
+
+#if:example_checkbox
+#if:example_second_checkbox
+>>particles/sprays
+#endif
+#endif
+```
+
+You can also insert setting values into a path with `<&key>`:
+
+```plaintext
+particles/<&example_folder>/effect.vpcf_c
+```
+
 ### `replacer.json`
 
 This file allows you to replace file(s) with other file(s) inside the game VPK (can be used for skin swappers etc.).
@@ -198,6 +200,19 @@ Example:
 ```
 
 ![example-replacer](../../assets/example-replacer.jpg)
+
+A target can also be conditional by giving it an object instead of a string:
+
+```json
+{
+  "panorama/images/example_png.vtex_c": {
+    "if": "example_checkbox",
+    "source": "panorama/images/example_replacement_png.vtex_c"
+  }
+}
+```
+
+`if` (alias `condition`) names a setting and the replacement is only used when that setting is truthy. `source` (alias `src`) is the replacement path. Target and source paths support `<&setting_key>` interpolation.
 
 ### `remap.json`
 
@@ -221,7 +236,24 @@ or `[]` patterns to target multiple paths. Its value is either a map of
 }
 ```
 
-The condition names a manifest setting and enables the rule when that setting is
-truthy. You can use `<&setting_key>` in paths and references to insert setting
-values. Matching compiled resources are decompiled, their references are
-replaced, and the edited source is included in the patch build.
+`if` (alias `condition`) names a manifest setting and enables the rule when that
+setting is truthy. When `redirects` is omitted, the remaining keys are used as the
+redirect map directly.
+
+A single redirect can be conditional too by using an object with `target` (alias
+`dst` or `to`) instead of a string:
+
+```json
+{
+  "panorama/layout/custom_game/custom_game_root.vxml_c": {
+    "materials/custom_game/old_material.vmat_c": {
+      "if": "example_checkbox",
+      "target": "materials/custom_game/new_material.vmat_c"
+    }
+  }
+}
+```
+
+You can use `<&setting_key>` in paths and references to insert setting values.
+Matching compiled resources are decompiled, their references are replaced, and
+the edited source is included in the patch build.

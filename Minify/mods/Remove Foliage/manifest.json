@@ -1,0 +1,10 @@
+{
+  "settings": [
+    {
+      "key": "remove_stairs",
+      "text": "Remove stairs",
+      "type": "checkbox",
+      "default": true
+    }
+  ]
+}

@@ -14,8 +14,10 @@ class Migrations:
         self._rename_file_in_mods("modcfg.json", "manifest.json")
         self._rename_file_in_mods("xml_mod.json", "xml.json")
         self._migrate_rescomproot_and_bin()
+        self._migrate_stale_rescomproot()
         self._migrate_legacy_paks()
         self._migrate_flatten_d2pfx_manifests()
+        self._migrate_outdated_s2v()
 
     def _migrate_removed_post_patch_settings(self):
         data = config.read_json_file(base.main_config_file_dir)
@@ -33,7 +35,7 @@ class Migrations:
     def _migrate_locale_config(self):
         locale = config.get("output_locale")
         path = config.get("output_path")
-        ui_locale = config.get("locale")
+        ui_locale = config.get("locale", "en")
 
         if isinstance(ui_locale, str) and any(c.isupper() for c in ui_locale):
             config.set("locale", "en")
@@ -113,6 +115,32 @@ class Migrations:
                     output.add_text(f"Removed legacy {legacy_bin} folder")
                 except Exception as e:
                     log.write_warning(f"Failed to remove legacy {legacy_bin} folder: {e}")
+
+    def _migrate_stale_rescomproot(self):
+        smartprops_path = os.path.join(base.rescomp_override_dir, "game", "bin", "win64", "smartprops.dll")
+        if not os.path.exists(base.rescomp_override_dir) or os.path.exists(smartprops_path):
+            return
+
+        from core import constants, utils
+
+        states = utils.read_states()
+        if states.get("stale_rescomproot_migrated"):
+            return
+
+        try:
+            fs.remove_path(base.rescomp_override_dir)
+            output.add_text("Removed outdated Workshop Tools installation (missing smartprops.dll)")
+        except Exception as e:
+            log.write_warning(f"Failed to remove outdated Workshop Tools installation: {e}")
+            return
+
+        if all(os.path.exists(path) for path in constants.dota_tools_paths):
+            import helper
+
+            helper.extract_workshop_tools()
+
+        constants.recalc_rescomp_dirs()
+        utils.write_states("stale_rescomproot_migrated", True)
 
     def _migrate_legacy_paks(self):
         from patch import vpk_utils
@@ -196,6 +224,45 @@ class Migrations:
                 output.add_text(f"Flattened d2pfx manifest in {mod}")
             except Exception as e:
                 log.write_warning(f"Failed to flatten d2pfx manifest in {mod}: {e}")
+
+    def _migrate_outdated_s2v(self):
+        """Remove outdated Source2Viewer-CLI so the correct version gets re-downloaded."""
+        from core import constants
+
+        s2v_path = shutil.which(constants.s2v_executable)
+        if not s2v_path:
+            candidate = constants.s2v_executable
+            if not os.path.isabs(candidate):
+                candidate = os.path.join(base.base_dir, candidate)
+            if os.path.isfile(candidate):
+                s2v_path = candidate
+
+        if not s2v_path or not os.path.isfile(s2v_path):
+            return
+
+        try:
+            res = subprocess.run(
+                [s2v_path, "--version"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                creationflags=subprocess.CREATE_NO_WINDOW if base.is_win else 0,
+            )
+            version_output = (res.stdout or "") + (res.stderr or "")
+            match = re.search(r"Version:\s*(\d+)\.(\d+)(?:\.(\d+))?", version_output)
+            if not match:
+                return
+
+            major, minor, patch = (int(g) if g else 0 for g in match.groups())
+            version = (major, minor, patch)
+            # Minimum required: 21.1.7798 (the first version that reads the new KV3 types)
+            if version >= (21, 1, 7798):
+                return
+
+            fs.remove_path(s2v_path)
+            output.add_text(f"Removed outdated Source2Viewer-CLI {major}.{minor}.{patch}; it will be re-downloaded")
+        except Exception as e:
+            log.write_warning(f"Failed to check Source2Viewer-CLI version: {e}")
 ```
 
 </details>

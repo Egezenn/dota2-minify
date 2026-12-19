@@ -272,7 +272,7 @@ def fix_boot_language(check_only=False):
     if check_only:
         return True
 
-    data["boot"]["UILanguage"] = locale
+    data.setdefault("boot", {})["UILanguage"] = locale
     with utils.open_utf8(boot_vcfg_path, "w") as file:
         vdf.dump(data, file, pretty=True)
     return True

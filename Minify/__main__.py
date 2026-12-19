@@ -152,7 +152,7 @@ def run_prelaunch(
 
     if patch_ran:
         print("Dota 2 version changed or first run. Starting patch...")
-        run_patch(config_path=config_path, mods_path=mods_path)
+        patch.patcher()
         _config.set("last_patch_time", int(time.time()))
     else:
         print("Dota 2 version has not changed. Skipping patch.")

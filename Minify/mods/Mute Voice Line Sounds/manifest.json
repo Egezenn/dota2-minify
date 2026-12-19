@@ -5,6 +5,12 @@
       "text": "Disable all hero lines",
       "type": "checkbox",
       "default": false
+    },
+    {
+      "key": "mute_midway_of_madness_bosses",
+      "text": "Mute Midway of Madness bosses",
+      "type": "checkbox",
+      "default": false
     }
   ]
 }

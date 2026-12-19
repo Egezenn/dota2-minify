@@ -7,7 +7,7 @@
 [![discord](https://img.shields.io/badge/Discord-7289DA?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/9867CPv7cy)
 [![telegram](https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/dota2minify)
 
-[![website](https://custom-icon-badges.demolab.com/badge/Website-17bebe?style=for-the-badge&logo=globe&logoColor=white)](https://egezenn.github.io/dota2-minify)
+[![website](https://custom-icon-badges.demolab.com/badge/Website-ffd55e?style=for-the-badge&logo=globe&logoColor=white)](https://egezenn.github.io/dota2-minify)
 [![wiki](https://custom-icon-badges.demolab.com/badge/Wiki-1D1D1E?style=for-the-badge&logo=book&logoColor=white)](https://egezenn.github.io/dota2-minify/wiki)
 
 [![github](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/egezenn/dota2-minify)
@@ -29,7 +29,28 @@
 [![Translation status](https://hosted.weblate.org/widget/dota2-minify/multi-auto.svg)](https://hosted.weblate.org/engage/dota2-minify/)
 
 ![ss1](https://github.com/Egezenn/dota2-minify/raw/main/docs/assets/screenshot-1.jpg)
-![ss2](https://github.com/Egezenn/dota2-minify/raw/main/docs/assets/screenshot-2.jpg)
+
+<table>
+  <tbody>
+    <tr>
+      <td>
+        <img src="https://github.com/Egezenn/dota2-minify/raw/main/docs/assets/screenshot-2.png">
+      </td>
+      <td>
+        <img src="https://github.com/Egezenn/dota2-minify/raw/main/docs/assets/screenshot-3.png">
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <img src="https://github.com/Egezenn/dota2-minify/raw/main/docs/assets/screenshot-4.png">
+      </td>
+      <td>
+        <img src="https://github.com/Egezenn/dota2-minify/raw/main/docs/assets/screenshot-5.png">
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
 
 </div>
 
@@ -40,6 +61,17 @@
 - **Powerful modding API**: CSS hijacks, programmatic XML insertions, replacements, Python hooks and more to create anything you can imagine
 - **Plugin friendly**: Develop plugins on `plugins/` that can work alongside the base application
 - **Theming support**: Create a new look for the application with a stylesheet on `themes/`
+
+## Support
+
+Dota 2 Minify is free forever and will never have exclusive or premium features.
+
+I picked up the maintenance of this project because I wanted such a tool to continue existing, not have the community deal with private tools. If you'd like to see more features and continued development, donations are a huge part of the motivation. While the services this software requires have no cost, maintenance comes out of my own pocket and headspace.
+
+If you enjoyed the software, please consider donating below:
+
+- [GitHub Sponsors](https://github.com/sponsors/Egezenn)
+- [Buy Me a Coffee](https://buymeacoffee.com/egezenn)
 
 ## Thanks
 
@@ -69,6 +101,7 @@ This project wouldn't be available without the work of the community. Thanks to 
 | [`Mute Taunt Sounds`](./Minify/mods/Mute%20Taunt%20Sounds)                                | [robbyz512](https://github.com/robbyz512)          |                                                                                                              |
 | [`Mute Voice Line Sounds`](./Minify/mods/Mute%20Voice%20Line%20Sounds)                    | [robbyz512](https://github.com/robbyz512)          |                                                                                                              |
 | [`OpenDotaGuides Guides`](./Minify/mods/OpenDotaGuides%20Guides)                          | [Egezenn](https://github.com/Egezenn)              | [Project](https://github.com/Egezenn/OpenDotaGuides)                                                         |
+| [`Random Tweaks`](./Minify/mods/Random%20Tweaks)                                          | [Egezenn](https://github.com/Egezenn)              |                                                                                                              |
 | [`Remove Foliage`](./Minify/mods/Remove%20Foliage)                                        | [robbyz512](https://github.com/robbyz512)          |                                                                                                              |
 | [`Remove Hero Renders`](./Minify/mods/Remove%20Hero%20Renders)                            | [Egezenn](https://github.com/Egezenn)              |                                                                                                              |
 | [`Remove Main Menu Background`](./Minify/mods/Remove%20Main%20Menu%20Background)          | [Egezenn](https://github.com/Egezenn)              |                                                                                                              |
@@ -85,12 +118,11 @@ This project wouldn't be available without the work of the community. Thanks to 
 | [`Stat Site Buttons`](./Minify/mods/Stat%20Site%20Buttons)                                | [Egezenn](https://github.com/Egezenn)              | Generalized off of `Dotabuff in Profiles` by [yujin sharingan](https://discord.com/users/234341830647480321) |
 | [`Transparent HUD`](./Minify/mods/Transparent%20HUD)                                      | [ZerdacK](https://github.com/DotaModdingCommunity) | [Egezenn](https://github.com/Egezenn)                                                                        |
 | [`Tree Mod`](./Minify/mods/Tree%20Mod)                                                    | [robbyz512](https://github.com/robbyz512)          |                                                                                                              |
-| [`User Styles`](./Minify/mods/User%20Styles)                                              | [Egezenn](https://github.com/Egezenn)              |                                                                                                              |
 
-| Mod Depots                                                          | Author                                | Other                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Community Mods](https://github.com/Egezenn/dota2-minify-community) | [Egezenn](https://github.com/Egezenn) | Available thanks to mod authors and maintainers                                                                                                                                                                                        |
-| [D2PFX](https://github.com/h6rd/Dota2PornFxWeb)                     | [rotten](https://github.com/h6rd)     | Thanks to [rotten](https://github.com/h6rd) for unifying/maintaining/creating a large collection of VPK mods and [mod authors](https://github.com/h6rd/Dota2PornFxWeb#credits), integrated in by [Egezenn](https://github.com/Egezenn) |
+| Mod Depots                                                            | Author                                | Other                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Community Mods](https://github.com/Dota-Modding-Community/community) | [Egezenn](https://github.com/Egezenn) | Available thanks to mod authors and maintainers                                                                                                                                                                                        |
+| [D2PFX](https://github.com/h6rd/Dota2PornFxWeb)                       | [rotten](https://github.com/h6rd)     | Thanks to [rotten](https://github.com/h6rd) for unifying/maintaining/creating a large collection of VPK mods and [mod authors](https://github.com/h6rd/Dota2PornFxWeb#credits), integrated in by [Egezenn](https://github.com/Egezenn) |
 
 ## Dependencies
 
