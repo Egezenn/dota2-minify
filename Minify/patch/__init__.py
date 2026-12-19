@@ -20,7 +20,7 @@ from core import base, config, constants, fs, log, mods_shared, output, registry
 from patch import (
     blacklist,
     manifest_utils,
-    utils as patch_utils,
+    util as patch_utils,
     remap_processor,
     replacer,
     styling,
