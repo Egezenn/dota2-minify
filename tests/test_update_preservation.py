@@ -137,6 +137,6 @@ def test_install_kind_detection(tmp_path, monkeypatch):
     (tmp_path / "unins000.exe").touch()
     assert Api.get_install_kind() == "installed"
 
-    # Archives of non-Windows builds are always updated by hand.
+    # A frozen Linux build must ask for the release archive, not for a Windows portable.
     monkeypatch.setattr(base, "is_win", False)
-    assert Api.get_install_kind() == "portable"
+    assert Api.get_install_kind() == "linux"

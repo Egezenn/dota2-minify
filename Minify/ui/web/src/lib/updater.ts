@@ -16,12 +16,12 @@ export async function getAppVersion(): Promise<string | null> {
   return null;
 }
 
-export type InstallKind = "installed" | "portable" | "source" | "unknown";
+export type InstallKind = "installed" | "portable" | "linux" | "source" | "unknown";
 
 export async function getInstallKind(): Promise<InstallKind> {
   try {
     const kind = await window.pywebview?.api?.get_install_kind?.();
-    if (kind === "installed" || kind === "portable" || kind === "source") {
+    if (kind === "installed" || kind === "portable" || kind === "linux" || kind === "source") {
       return kind;
     }
   } catch (e) {
@@ -60,7 +60,7 @@ export function pickReleaseAsset(assets: ReleaseAsset[], kind: InstallKind): Rel
     return byPattern(/portable.*\.exe$/) ?? anyExe() ?? usable[0];
   }
 
-  // Source checkouts and Linux archives: the zip is the only usable package.
+  // Linux builds and source checkouts: the zip is the only usable package.
   return byPattern(/\.zip$/) ?? anyExe() ?? usable[0];
 }
 

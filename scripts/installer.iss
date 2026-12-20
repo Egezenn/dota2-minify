@@ -121,15 +121,20 @@ end;
   uninstall log, and Inno Setup appends to that log instead of replacing it. Those records
   delete the folders at uninstall time no matter what this script declares, so on "keep my
   data" the folders are moved aside first and put back once the uninstaller is finished. }
-procedure ParkUserData();
+function ParkUserData(): Boolean;
 var
   Names: array[0..4] of String;
-  Index: Integer;
+  Index, Failures: Integer;
   Source, Target: String;
   FindRec: TFindRec;
 begin
   if KeptUserDataDir <> '' then
+  begin
+    Result := True;
     Exit;
+  end;
+  Result := True;
+  Failures := 0;
   KeptUserDataDir := ExpandConstant('{app}\.minify_kept_') + GetDateTimeString('yyyymmdd_hhnnss', #0, #0);
 
   Names[0] := 'config';
@@ -146,7 +151,10 @@ begin
         ForceDirectories(KeptUserDataDir);
       Target := KeptUserDataDir + '\' + Names[Index];
       if not RenameFile(Source, Target) then
-        Log('Could not park ' + Source)
+      begin
+        Log('Could not park ' + Source);
+        Failures := Failures + 1;
+      end
       else
         Log('Parked ' + Source);
     end;
@@ -162,11 +170,16 @@ begin
         if not DirExists(KeptUserDataDir) then
           ForceDirectories(KeptUserDataDir);
         if not RenameFile(ExpandConstant('{app}\') + FindRec.Name, KeptUserDataDir + '\' + FindRec.Name) then
+        begin
           Log('Could not park ' + FindRec.Name);
+          Failures := Failures + 1;
+        end;
       end;
     until not FindNext(FindRec);
     FindClose(FindRec);
   end;
+
+  Result := Failures = 0;
 end;
 
 procedure RestoreUserData();
@@ -213,8 +226,16 @@ begin
         mbConfirmation, MB_YESNO or MB_DEFBUTTON1);
       if Answer = IDYES then
         DeleteUserData()
-      else
-        ParkUserData();
+      else if not ParkUserData() then
+      begin
+        { The historical delete records would now remove data that is still in place, so
+          the uninstall has to stop instead of quietly losing it. }
+        RestoreUserData();
+        MsgBox('Minify could not move your data out of the way, and uninstalling would delete it.' + #13#10 +
+               'The uninstall was cancelled. Close everything that uses these files and try again.',
+               mbError, MB_OK);
+        Abort;
+      end;
     end;
   end;
 end;
@@ -225,13 +246,54 @@ begin
   RestoreUserData();
 end;
 
+{ Moves everything below SrcDir into DstDir that is not there yet, so an install can pick
+  up parked data even when the folder itself was recreated by the install. Anything that
+  already exists is left alone and stays in SrcDir for a manual merge. }
+function MergeTree(const SrcDir, DstDir: String): Boolean;
+var
+  FindRec: TFindRec;
+  Src, Dst: String;
+begin
+  Result := True;
+  if not FindFirst(SrcDir + '\*', FindRec) then
+    Exit;
+  try
+    repeat
+      if (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        Src := SrcDir + '\' + FindRec.Name;
+        Dst := DstDir + '\' + FindRec.Name;
+        if DirExists(Src) and DirExists(Dst) then
+        begin
+          if not MergeTree(Src, Dst) then
+            Result := False;
+        end
+        else if DirExists(Dst) or FileExists(Dst) then
+        begin
+          Log('Kept data conflicts with an installed file, leaving ' + Src);
+          Result := False;
+        end
+        else if RenameFile(Src, Dst) then
+          Log('Restored kept data: ' + Dst)
+        else
+        begin
+          Log('Could not restore kept data: ' + Src);
+          Result := False;
+        end;
+      end;
+    until not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
 { Data parked by an uninstall that never got to restore it (interrupted, or the app was
   still running) is put back before the new files land. Existing files are never replaced,
   so a fresh default copy always wins over an older one. }
 procedure RestoreParkedUserData();
 var
-  KeepDir, Target: String;
-  FindRec, SubRec: TFindRec;
+  KeepDir: String;
+  FindRec: TFindRec;
 begin
   if not DirExists(ExpandConstant('{app}')) then
     Exit;
@@ -243,25 +305,7 @@ begin
          (FindRec.Name <> '.') and (FindRec.Name <> '..') then
       begin
         KeepDir := ExpandConstant('{app}\') + FindRec.Name;
-        if FindFirst(KeepDir + '\*', SubRec) then
-        begin
-          try
-            repeat
-              if (SubRec.Name <> '.') and (SubRec.Name <> '..') then
-              begin
-                Target := ExpandConstant('{app}\') + SubRec.Name;
-                if DirExists(Target) or FileExists(Target) then
-                  Log('Kept data already exists, leaving ' + KeepDir + '\' + SubRec.Name)
-                else if RenameFile(KeepDir + '\' + SubRec.Name, Target) then
-                  Log('Restored kept data: ' + SubRec.Name)
-                else
-                  Log('Could not restore kept data: ' + SubRec.Name);
-              end;
-            until not FindNext(SubRec);
-          finally
-            FindClose(SubRec);
-          end;
-        end;
+        MergeTree(KeepDir, ExpandConstant('{app}'));
         if DirHasEntries(KeepDir) then
           Log('Kept ' + KeepDir + ' for a manual merge')
         else

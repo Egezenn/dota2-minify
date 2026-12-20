@@ -144,8 +144,9 @@ class Migrations:
             log.write_warning(f"Failed to re-extract Workshop Tools: {e}")
             return
         if not extracted:
-            # The old installation is still there, so the migration has to stay pending.
-            log.write_warning("Kept outdated Workshop Tools installation: re-extraction did not complete")
+            # The helper may already have removed the old installation, so do not claim it
+            # was kept; leaving the marker unset retries the extraction on the next start.
+            log.write_warning("Workshop Tools re-extraction did not complete; it will be retried on the next start")
             return
 
         constants.recalc_rescomp_dirs()

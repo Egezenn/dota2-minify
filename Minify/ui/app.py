@@ -126,13 +126,14 @@ class Api:
         """Reports how this build was installed so the updater picks the matching package.
 
         - "installed": Windows installer build (`Minify-Setup-*.exe` supports in-place updates)
-        - "portable": standalone/portable build (Windows portable or Linux archive)
+        - "portable": Windows standalone build (`Minify-Portable-*.exe`)
+        - "linux": frozen Linux build (the release archive; updates are manual)
         - "source": running from a source checkout
         """
         if not base.FROZEN:
             return "source"
         if not base.is_win:
-            return "portable"
+            return "linux"
         return "portable" if Api.is_portable() else "installed"
 
     def perform_update(self, url: str) -> bool:
@@ -195,6 +196,13 @@ class Api:
             except Exception as e:
                 log.write_crashlog(f"Failed to launch installer: {e}")
                 output.add_text(f"Failed to launch installer: {e}", msg_type="error")
+                # Without this the update modal stays on "launching" with every button
+                # disabled, while the app is still open behind it.
+                try:
+                    size = os.path.getsize(installer_path)
+                except OSError:
+                    size = 0
+                output.emit_download_progress("app-update", installer_name, size, size, "error", str(e))
                 return
 
             # Give the installer a moment to start before releasing file handles.

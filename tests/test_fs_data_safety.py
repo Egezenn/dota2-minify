@@ -122,6 +122,9 @@ def test_read_states_ignores_non_object_root(tmp_path, monkeypatch):
         utils.write_states("legacy_mods_handled", ["mods_old_1"])
         assert utils.read_states() == {"legacy_mods_handled": ["mods_old_1"]}
 
+    # The unreadable file is preserved once instead of being silently overwritten.
+    assert (tmp_path / "cache" / "states.json.invalid").read_text(encoding="utf-8") == "[]"
+
 
 def test_get_state_survives_non_dict_section(monkeypatch):
     monkeypatch.setattr(utils, "read_states", lambda: {"some_flag": True})

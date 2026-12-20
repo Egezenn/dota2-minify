@@ -167,7 +167,17 @@ def restore_directory(source: str, backup: str) -> bool:
         log.write_warning(f"Kept {backup}: {failed} item(s) could not be restored")
         return False
 
-    remove_path(backup)
+    # Everything is back in place, so the backup is only in the way now. Rename it out of
+    # the way *before* deleting: `remove_path` can fail half way and a partially deleted
+    # backup must never be left where the next restore would pick it up.
+    retired = f"{backup}.restored"
+    try:
+        os.rename(backup, retired)
+    except OSError:
+        log.write_warning(f"Restored {source} but could not retire {backup}")
+        return False
+
+    remove_path(retired)
     parent = os.path.dirname(backup)
     if os.path.exists(parent) and not os.listdir(parent):
         remove_path(parent)

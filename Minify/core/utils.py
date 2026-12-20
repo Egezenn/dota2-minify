@@ -4,6 +4,7 @@ import functools
 import json
 import os
 import re
+import shutil
 import uuid
 from pathlib import Path
 from typing import IO, Any
@@ -13,6 +14,16 @@ from core import base, fs
 _real_open = builtins.open
 
 
+def _keep_broken_states() -> None:
+    """Keeps one copy of a states file we cannot read instead of silently overwriting it."""
+    backup = f"{base.states_file_dir}.invalid"
+    try:
+        if not os.path.exists(backup):
+            shutil.copy2(base.states_file_dir, backup)
+    except OSError:
+        pass
+
+
 def read_states() -> dict:
     if os.path.exists(base.states_file_dir):
         try:
@@ -20,8 +31,12 @@ def read_states() -> dict:
                 states = json.load(f)
             # A hand-edited or truncated file can hold a list or `null`; callers expect
             # an object and `write_states` assigns keyed values into it.
-            return states if isinstance(states, dict) else {}
+            if not isinstance(states, dict):
+                _keep_broken_states()
+                return {}
+            return states
         except (json.JSONDecodeError, OSError):
+            _keep_broken_states()
             return {}
     return {}
 
