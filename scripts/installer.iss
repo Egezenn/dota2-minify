@@ -61,7 +61,7 @@ Name: "startmenuicon"; Description: "Create a &Start Menu shortcut"; GroupDescri
 ; shipped file that users are supposed to edit, so it is excluded here and only
 ; installed when it does not exist yet (see the entry below).
 Source: "dist\Minify\*"; DestDir: "{app}"; Excludes: "mods\Random Tweaks\styling.css"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "dist\Minify\mods\Random Tweaks\styling.css"; DestDir: "{app}\mods\Random Tweaks"; Flags: onlyifdoesntexist
+Source: "dist\Minify\mods\Random Tweaks\styling.css"; DestDir: "{app}\mods\Random Tweaks"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [Icons]
 ; Create a folder in the Start Menu and put the shortcut inside it if the task is selected
@@ -72,6 +72,27 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Minify.exe"; Tasks: desktopic
 Filename: "{app}\Minify.exe"; Description: "{cm:LaunchProgram,Dota2-Minify}"; Flags: nowait
 
 [Code]
+var
+  KeptUserDataDir: String;
+
+function DirHasEntries(const Dir: String): Boolean;
+var
+  FindRec: TFindRec;
+begin
+  Result := False;
+  if FindFirst(Dir + '\*', FindRec) then
+  begin
+    try
+      repeat
+        if (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+          Result := True;
+      until Result or not FindNext(FindRec);
+    finally
+      FindClose(FindRec);
+    end;
+  end;
+end;
+
 procedure DeleteUserData();
 var
   Path: string;
@@ -92,6 +113,85 @@ begin
   DeleteFile(Path);
   Path := ExpandConstant('{app}\rg.exe');
   DeleteFile(Path);
+  { Leftovers of an uninstall that was interrupted between parking and restoring. }
+  DelTree(ExpandConstant('{app}\.minify_kept_*'), False, True, True);
+end;
+
+{ Setups of earlier versions recorded `config`, `mods`, `cache`, `logs` and `backup` in the
+  uninstall log, and Inno Setup appends to that log instead of replacing it. Those records
+  delete the folders at uninstall time no matter what this script declares, so on "keep my
+  data" the folders are moved aside first and put back once the uninstaller is finished. }
+procedure ParkUserData();
+var
+  Names: array[0..4] of String;
+  Index: Integer;
+  Source, Target: String;
+  FindRec: TFindRec;
+begin
+  if KeptUserDataDir <> '' then
+    Exit;
+  KeptUserDataDir := ExpandConstant('{app}\.minify_kept_') + GetDateTimeString('yyyymmdd_hhnnss', #0, #0);
+
+  Names[0] := 'config';
+  Names[1] := 'cache';
+  Names[2] := 'logs';
+  Names[3] := 'backup';
+  Names[4] := 'mods';
+  for Index := 0 to 4 do
+  begin
+    Source := ExpandConstant('{app}\') + Names[Index];
+    if DirExists(Source) then
+    begin
+      if not DirExists(KeptUserDataDir) then
+        ForceDirectories(KeptUserDataDir);
+      Target := KeptUserDataDir + '\' + Names[Index];
+      if not RenameFile(Source, Target) then
+        Log('Could not park ' + Source)
+      else
+        Log('Parked ' + Source);
+    end;
+  end;
+
+  { `mods_old_*` folders are still listed in that log as well. }
+  if FindFirst(ExpandConstant('{app}\mods_old_*'), FindRec) then
+  begin
+    repeat
+      if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0) and
+         (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        if not DirExists(KeptUserDataDir) then
+          ForceDirectories(KeptUserDataDir);
+        if not RenameFile(ExpandConstant('{app}\') + FindRec.Name, KeptUserDataDir + '\' + FindRec.Name) then
+          Log('Could not park ' + FindRec.Name);
+      end;
+    until not FindNext(FindRec);
+    FindClose(FindRec);
+  end;
+end;
+
+procedure RestoreUserData();
+var
+  Source: String;
+  FindRec: TFindRec;
+begin
+  if KeptUserDataDir = '' then
+    Exit;
+  if not DirExists(KeptUserDataDir) then
+    Exit;
+
+  if FindFirst(KeptUserDataDir + '\*', FindRec) then
+  begin
+    repeat
+      if (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        Source := ExpandConstant('{app}\') + FindRec.Name;
+        if not RenameFile(KeptUserDataDir + '\' + FindRec.Name, Source) then
+          Log('Could not restore ' + FindRec.Name);
+      end;
+    until not FindNext(FindRec);
+    FindClose(FindRec);
+  end;
+  RemoveDir(KeptUserDataDir);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -112,7 +212,69 @@ begin
         'Choose No to keep them for a future reinstall.',
         mbConfirmation, MB_YESNO or MB_DEFBUTTON1);
       if Answer = IDYES then
-        DeleteUserData();
+        DeleteUserData()
+      else
+        ParkUserData();
     end;
   end;
+end;
+
+{ Runs last, after the uninstaller has processed every recorded deletion. }
+procedure DeinitializeUninstall();
+begin
+  RestoreUserData();
+end;
+
+{ Data parked by an uninstall that never got to restore it (interrupted, or the app was
+  still running) is put back before the new files land. Existing files are never replaced,
+  so a fresh default copy always wins over an older one. }
+procedure RestoreParkedUserData();
+var
+  KeepDir, Target: String;
+  FindRec, SubRec: TFindRec;
+begin
+  if not DirExists(ExpandConstant('{app}')) then
+    Exit;
+  if not FindFirst(ExpandConstant('{app}\.minify_kept_*'), FindRec) then
+    Exit;
+  try
+    repeat
+      if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0) and
+         (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        KeepDir := ExpandConstant('{app}\') + FindRec.Name;
+        if FindFirst(KeepDir + '\*', SubRec) then
+        begin
+          try
+            repeat
+              if (SubRec.Name <> '.') and (SubRec.Name <> '..') then
+              begin
+                Target := ExpandConstant('{app}\') + SubRec.Name;
+                if DirExists(Target) or FileExists(Target) then
+                  Log('Kept data already exists, leaving ' + KeepDir + '\' + SubRec.Name)
+                else if RenameFile(KeepDir + '\' + SubRec.Name, Target) then
+                  Log('Restored kept data: ' + SubRec.Name)
+                else
+                  Log('Could not restore kept data: ' + SubRec.Name);
+              end;
+            until not FindNext(SubRec);
+          finally
+            FindClose(SubRec);
+          end;
+        end;
+        if DirHasEntries(KeepDir) then
+          Log('Kept ' + KeepDir + ' for a manual merge')
+        else
+          RemoveDir(KeepDir);
+      end;
+    until not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    RestoreParkedUserData();
 end;
