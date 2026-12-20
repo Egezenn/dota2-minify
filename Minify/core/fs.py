@@ -145,6 +145,17 @@ def restore_directory(source: str, backup: str):
         remove_path(os.path.join(source, name))
     for name in os.listdir(backup):
         move_path(os.path.join(backup, name), os.path.join(source, name))
+
+    # `move_path` swallows errors: if anything is left behind, the backup is the only
+    # copy of those files and must not be deleted.
+    try:
+        remaining = os.listdir(backup)
+    except OSError:
+        return
+    if remaining:
+        log.write_warning(f"Could not restore {len(remaining)} item(s) from {backup}; keeping the backup")
+        return
+
     remove_path(backup)
     parent = os.path.dirname(backup)
     if os.path.exists(parent) and not os.listdir(parent):
@@ -175,6 +186,9 @@ def download_file(
             response = requests.get(url, stream=True, timeout=timeout)
             response.raise_for_status()
             total_size = int(response.headers.get("content-length", 0))
+            # Compressed responses report the size of the encoded body, so the byte count
+            # below cannot be compared against it.
+            encoding_is_identity = (response.headers.get("content-encoding") or "identity").lower() == "identity"
             block_size = 8192
             downloaded = 0
             last_report_time = 0
@@ -202,6 +216,11 @@ def download_file(
                                 else:
                                     output.add_text(f"Downloading: {downloaded_mb:.2f} MB")
                             last_report_time = current_time
+
+            # A dropped connection can end the stream early without raising: treat a
+            # short file as a failure so a truncated installer is never launched.
+            if total_size and encoding_is_identity and downloaded < total_size:
+                raise IOError(f"incomplete download: received {downloaded} of {total_size} bytes")
 
             if emit_progress:
                 output.emit_download_progress(task_id, file_name, downloaded, total_size, "finished")
@@ -234,6 +253,16 @@ def download_file(
     return False
 
 
+def _is_safe_archive_member(base_dir: str, member_name: str) -> bool:
+    """Returns False for archive entries that would end up outside `base_dir`."""
+    try:
+        target = os.path.abspath(os.path.join(base_dir, member_name))
+        return os.path.commonpath([base_dir, target]) == base_dir
+    except ValueError:
+        # Absolute entry on another drive (Windows) or an unresolvable name.
+        return False
+
+
 def extract_archive(archive_path: str, extract_dir: str = ".", target_file: Optional[str] = None) -> bool:
     """
     Extracts an archive (zip or tar.gz).
@@ -246,15 +275,18 @@ def extract_archive(archive_path: str, extract_dir: str = ".", target_file: Opti
                 if target_file:
                     zip_ref.extract(target_file, path=extract_dir)
                 else:
-                    zip_ref.extractall(extract_dir)
+                    extract_dir_abs = os.path.abspath(extract_dir)
+                    for member in zip_ref.infolist():
+                        if not _is_safe_archive_member(extract_dir_abs, member.filename):
+                            output.add_text(f"Skipped unsafe archive entry: {member.filename}", msg_type="warning")
+                            continue
+                        zip_ref.extract(member, path=extract_dir)
         elif archive_path.endswith((".tar.gz", ".tgz")):
             with tarfile.open(archive_path, "r:gz") as tar:
                 extract_dir_abs = os.path.abspath(extract_dir)
-                safe_members = []
-                for member in tar.getmembers():
-                    member_path = os.path.abspath(os.path.join(extract_dir_abs, member.name))
-                    if os.path.commonpath([extract_dir_abs, member_path]) == extract_dir_abs:
-                        safe_members.append(member)
+                safe_members = [
+                    member for member in tar.getmembers() if _is_safe_archive_member(extract_dir_abs, member.name)
+                ]
 
                 if target_file:
                     try:

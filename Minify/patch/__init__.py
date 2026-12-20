@@ -69,6 +69,9 @@ def patcher(number: int = 66, mods_string: Optional[str] = None):
         script_mods = explicit_mods_set if explicit_mods is not None else None
 
         for item in os.listdir(base.logs_dir):
+            # Update logs are kept: they are all that is left when an update goes wrong.
+            if item.startswith("update_") and item.endswith(".log"):
+                continue
             fs.remove_path(os.path.join(base.logs_dir, item))
 
         fs.create_dirs(

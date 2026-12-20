@@ -38,12 +38,13 @@ def write_states(states_or_key: dict | str, value: Any = None) -> None:
 def get_state(mod_name: str, key: str, default=None):
     states = read_states()
     mod_data = states.get(mod_name, {})
+    # A hand-edited or corrupted states.json may hold a plain value instead of a section.
+    if not isinstance(mod_data, dict):
+        mod_data = {}
     if key not in mod_data and default is not None:
-        if not isinstance(mod_data, dict):
-            mod_data = {}
         mod_data[key] = default
         write_states(mod_name, mod_data)
-    return mod_data.get(key, default) if isinstance(mod_data, dict) else default
+    return mod_data.get(key, default)
 
 
 def set_state(mod_name: str, key: str, value) -> None:

@@ -76,7 +76,7 @@ def main():
 
             shutil.copy(target_file, os.path.join(compile_location, "background.png"))
 
-            with open(os.path.join(compile_location, "imgref.xml"), "w") as xml:
+            with open(os.path.join(compile_location, "imgref.xml"), "w", encoding="utf-8") as xml:
                 xml.write(xml_template)
 
             config.set_mod(

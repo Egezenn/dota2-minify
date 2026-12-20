@@ -250,21 +250,30 @@ def create_debug_zip():
         timestamp = time.strftime("%Y%m%d-%H%M%S")
         zip_filename = f"minify_debug_{timestamp}.zip"
 
-        files_to_include = [
-            base.main_config_file_dir,
-            base.mods_config_dir,
+        # (file, folder inside the archive): absolute paths would otherwise end up in the
+        # zip, leaking the user name and producing a deep directory tree when extracted.
+        entries = [
+            (base.main_config_file_dir, "config"),
+            (base.mods_config_dir, "config"),
         ]
 
         if os.path.exists(base.logs_dir):
             for file in os.listdir(base.logs_dir):
-                files_to_include.append(os.path.join(base.logs_dir, file))
+                entries.append((os.path.join(base.logs_dir, file), "logs"))
 
         with zipfile.ZipFile(zip_filename, "w", zipfile.ZIP_DEFLATED) as zipf:
             if base.is_win:
                 zipf.writestr("diag.txt", build_diagnostics())
-            for file_path in files_to_include:
-                if os.path.exists(file_path):
-                    zipf.write(file_path)
+            for file_path, folder in entries:
+                if not os.path.isfile(file_path):
+                    continue
+                try:
+                    with open(file_path, "rb") as handle:
+                        # `writestr` keeps the name as given, unlike `write`, which
+                        # rewrites separators for the current platform.
+                        zipf.writestr(f"{folder}/{os.path.basename(file_path)}", handle.read())
+                except OSError:
+                    continue
 
         if not base.HEADLESS:
             ui.alert("&heeeeeeeeeeeeeelp", zip_filename)
