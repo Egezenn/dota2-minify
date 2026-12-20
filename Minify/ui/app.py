@@ -15,6 +15,10 @@ from core import base, config, constants, fs, output, utils
 
 from ui.services import ConfigService, DialogService, ModService, PatchService, PluginService
 
+# Mods rescued from `mods_old_*` folders that collide with freshly installed mods are
+# parked here. The leading underscore keeps the folder out of the mod scanner.
+LEGACY_BACKUP_DIR_NAME = "_legacy_backup"
+
 
 class Api:
     def __init__(self) -> None:
@@ -117,8 +121,24 @@ class Api:
             return True
         return not os.path.exists(os.path.join(os.path.dirname(sys.executable), "unins000.exe"))
 
+    @staticmethod
+    def get_install_kind() -> str:
+        """Reports how this build was installed so the updater picks the matching package.
+
+        - "installed": Windows installer build (`Minify-Setup-*.exe` supports in-place updates)
+        - "portable": standalone/portable build (Windows portable or Linux archive)
+        - "source": running from a source checkout
+        """
+        if not base.FROZEN:
+            return "source"
+        if not base.is_win:
+            return "portable"
+        return "portable" if Api.is_portable() else "installed"
+
     def perform_update(self, url: str) -> bool:
-        if not base.is_win or self.is_portable():
+        # Without a setup executable (portable copy, Linux, or only a release page link)
+        # the safe path is to let the user download the matching package manually.
+        if not base.is_win or self.is_portable() or not url.split("?")[0].lower().endswith(".exe"):
             import webbrowser
 
             webbrowser.open(base.github_io)
@@ -135,6 +155,8 @@ class Api:
             temp_dir = os.environ.get("TEMP", os.environ.get("TMP", tempfile.gettempdir()))
             clean_url = url.split("?")[0]
             installer_name = clean_url.split("/")[-1] or "Minify-Setup.exe"
+            if not installer_name.lower().endswith(".exe"):
+                installer_name += ".exe"
             installer_path = os.path.join(temp_dir, installer_name)
 
             output.add_text(f"Downloading update: {installer_name}...")
@@ -145,21 +167,39 @@ class Api:
                 task_id="app-update",
                 emit_progress=True,
             )
-            if success and os.path.exists(installer_path):
-                time.sleep(2)
-                output.add_text("Launching installer and closing Minify...")
-                try:
-                    subprocess.Popen(
-                        [installer_path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CLOSEAPPLICATIONS"],
-                        close_fds=True,
-                    )
-                except Exception as e:
-                    log.write_crashlog(f"Failed to launch installer: {e}")
-                    output.add_text(f"Failed to launch installer: {e}", msg_type="error")
-                finally:
-                    os._exit(0)
-            else:
+
+            if not (success and os.path.exists(installer_path)):
                 output.add_text("Update download failed.", msg_type="error")
+                return
+
+            fs.create_dirs(base.logs_dir)
+            update_log = os.path.abspath(os.path.join(base.logs_dir, f"update_{int(time.time())}.log"))
+
+            # The installer upgrades the existing installation in place: mods, config,
+            # downloaded tools and Workshop Tools are preserved (see scripts/installer.iss).
+            args = [
+                installer_path,
+                "/VERYSILENT",
+                "/SUPPRESSMSGBOXES",
+                "/CLOSEAPPLICATIONS",
+                "/NORESTART",
+                f"/LOG={update_log}",
+            ]
+            output.add_text("Installing update in the background. Your mods and settings are kept...")
+            try:
+                subprocess.Popen(
+                    args,
+                    close_fds=True,
+                    creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP,
+                )
+            except Exception as e:
+                log.write_crashlog(f"Failed to launch installer: {e}")
+                output.add_text(f"Failed to launch installer: {e}", msg_type="error")
+                return
+
+            # Give the installer a moment to start before releasing file handles.
+            time.sleep(1.5)
+            os._exit(0)
 
         threading.Thread(target=_update_thread, daemon=True).start()
         return True
@@ -224,45 +264,86 @@ class Api:
 
         return helper.extract_workshop_tools()
 
+    def _pending_legacy_mod_dirs(self) -> List[Path]:
+        """Lists `mods_old_*` backup folders left behind by older installers."""
+        states = utils.read_states()
+        handled = states.get("legacy_mods_handled") if isinstance(states, dict) else None
+        handled = handled if isinstance(handled, list) else []
+        try:
+            candidates = sorted(Path(base.base_dir).glob("mods_old_*"))
+        except OSError:
+            return []
+        return [path for path in candidates if path.is_dir() and path.name not in handled]
+
     def get_legacy_mods(self) -> List[str]:
-        backup_dirs = sorted(path for path in Path(base.base_dir).glob("mods_old_*") if path.is_dir())
-        entries = []
-        if backup_dirs:
-            backup_dir = backup_dirs[-1]
-            mods_dir = Path(base.mods_dir)
+        mods_dir = Path(base.mods_dir)
+        entries: List[str] = []
+        for backup_dir in self._pending_legacy_mod_dirs():
+            try:
+                children = sorted(backup_dir.iterdir(), key=lambda item: item.name.casefold())
+            except OSError:
+                continue
             entries.extend(
-                f"{backup_dir.name}/{entry.name}"
-                for entry in sorted(backup_dir.iterdir())
-                if not (mods_dir / entry.name).exists()
+                f"{backup_dir.name}/{child.name}" for child in children if not (mods_dir / child.name).exists()
             )
         return entries
 
     def import_legacy_mods(self, import_mods: bool = True) -> Dict[str, Any]:
-        migrated = []
-        discarded = []
-        fs.create_dirs(base.mods_dir)
-        backup_dirs = sorted(path for path in Path(base.base_dir).glob("mods_old_*") if path.is_dir())
-        backup_dir = backup_dirs[-1] if backup_dirs else None
-        if backup_dir:
-            for source in sorted(backup_dir.iterdir()):
-                destination = Path(base.mods_dir) / source.name
+        """Moves mods from `mods_old_*` leftovers back into `mods/` without deleting anything.
+
+        Mods that already exist in the new `mods/` folder are kept inside
+        `mods/_legacy_backup/` (ignored by the mod scanner) instead of being deleted.
+        """
+        migrated: List[str] = []
+        backed_up: List[str] = []
+        removed: List[str] = []
+        handled: List[str] = []
+
+        backups = self._pending_legacy_mod_dirs()
+        if not backups:
+            return {"migrated": migrated, "backed_up": backed_up, "removed": removed}
+
+        mods_dir = Path(base.mods_dir)
+        fs.create_dirs(str(mods_dir))
+
+        for backup_dir in backups:
+            try:
+                children = sorted(backup_dir.iterdir(), key=lambda item: item.name.casefold())
+            except OSError:
+                continue
+
+            for source in children:
+                destination = mods_dir / source.name
                 try:
-                    if not import_mods or destination.exists():
-                        discarded.append(source.name)
+                    if not import_mods:
                         fs.remove_path(str(source))
+                        removed.append(f"{backup_dir.name}/{source.name}")
+                    elif destination.exists():
+                        target = mods_dir / LEGACY_BACKUP_DIR_NAME / backup_dir.name / source.name
+                        fs.create_dirs(str(target.parent))
+                        fs.move_path(str(source), str(target))
+                        backed_up.append(f"{backup_dir.name}/{source.name}")
                     else:
-                        shutil.move(str(source), str(destination))
+                        fs.move_path(str(source), str(destination))
                         migrated.append(source.name)
                 except OSError:
-                    discarded.append(source.name)
-                    fs.remove_path(str(source))
+                    backed_up.append(f"{backup_dir.name}/{source.name}")
+
+            # Only forget the backup folder once nothing is left inside it, otherwise
+            # keep offering the leftovers on the next start instead of losing them.
             try:
                 backup_dir.rmdir()
             except OSError:
-                pass
-            for stale_dir in backup_dirs[:-1]:
-                fs.remove_path(str(stale_dir))
-        return {"migrated": migrated, "discarded": discarded}
+                continue
+            handled.append(backup_dir.name)
+
+        if handled:
+            states = utils.read_states()
+            previous = states.get("legacy_mods_handled") if isinstance(states, dict) else None
+            previous = previous if isinstance(previous, list) else []
+            utils.write_states("legacy_mods_handled", sorted({*previous, *handled}))
+
+        return {"migrated": migrated, "backed_up": backed_up, "removed": removed}
 
     def is_workshop_installed(self) -> bool:
         import conditions

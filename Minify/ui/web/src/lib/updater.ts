@@ -16,6 +16,54 @@ export async function getAppVersion(): Promise<string | null> {
   return null;
 }
 
+export type InstallKind = "installed" | "portable" | "source" | "unknown";
+
+export async function getInstallKind(): Promise<InstallKind> {
+  try {
+    const kind = await window.pywebview?.api?.get_install_kind?.();
+    if (kind === "installed" || kind === "portable" || kind === "source") {
+      return kind;
+    }
+  } catch (e) {
+    console.error("Failed to detect installation kind:", e);
+  }
+  return "unknown";
+}
+
+interface ReleaseAsset {
+  name?: string;
+  browser_download_url?: string;
+}
+
+/**
+ * Picks the package that matches the running installation.
+ *
+ * Releases ship `Minify-Setup-*.exe` (upgrades in place, keeps mods/settings),
+ * `Minify-Portable-*.exe` and a Linux `.zip`. Blindly taking the first `.exe` can hand a
+ * portable package to an installed build (or the other way around), which looks like a
+ * fresh install: new folder, no mods, no config, no downloaded tools.
+ */
+export function pickReleaseAsset(assets: ReleaseAsset[], kind: InstallKind): ReleaseAsset | undefined {
+  const usable = assets.filter(
+    (asset): asset is ReleaseAsset & { name: string; browser_download_url: string } =>
+      typeof asset?.name === "string" && typeof asset?.browser_download_url === "string",
+  );
+
+  const byPattern = (pattern: RegExp) => usable.find((asset) => pattern.test(asset.name.toLowerCase()));
+  const anyExe = () => byPattern(/\.exe$/);
+
+  if (kind === "installed") {
+    return byPattern(/setup.*\.exe$/) ?? anyExe() ?? usable[0];
+  }
+
+  if (kind === "portable") {
+    return byPattern(/portable.*\.exe$/) ?? anyExe() ?? usable[0];
+  }
+
+  // Source checkouts and Linux archives: the zip is the only usable package.
+  return byPattern(/\.zip$/) ?? anyExe() ?? usable[0];
+}
+
 export function cleanVersion(v: string): string {
   if (!v) return "";
   return v.replace(/^(?:minify-?|v)+/i, "").trim();
@@ -92,6 +140,7 @@ export async function checkForUpdates(
 
   const optIntoRcs = Boolean(options.optIntoRcs);
   const force = Boolean(options.force);
+  const installKind = await getInstallKind();
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 4000);
@@ -128,13 +177,7 @@ export async function checkForUpdates(
 
         let downloadUrl = "";
         if (Array.isArray(rel.assets)) {
-          const exeAsset = rel.assets.find(
-            (a: any) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe"),
-          );
-          const zipAsset = rel.assets.find(
-            (a: any) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".zip"),
-          );
-          const chosen = exeAsset || zipAsset || rel.assets[0];
+          const chosen = pickReleaseAsset(rel.assets, installKind);
           if (chosen?.browser_download_url) {
             downloadUrl = chosen.browser_download_url;
           }

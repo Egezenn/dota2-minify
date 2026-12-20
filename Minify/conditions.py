@@ -40,6 +40,12 @@ def resolve_dependencies():
 
     Checks for existence on `PATH` first then checks existence on root.
     """
+    # `workshop_installed` is only populated by `is_compiler_found()`. Without this
+    # refresh a call that happens before it would take the "tools are missing" branch
+    # and delete an already downloaded Source2Viewer-CLI, forcing a re-download.
+    if not workshop_installed:
+        is_compiler_found()
+
     if workshop_installed and not base.is_win and shutil.which("wine") is None:
         output.add_text("&error_wine_not_found_terminal", msg_type="error")
         return

@@ -117,6 +117,19 @@ def compile_assets(input_path=None, output_path=None, pak_path=None):
 def extract_workshop_tools() -> bool:
     "Extracts the bare minimum requirements for resourcecompiler.exe"
     output.clean()
+
+    # Never wipe a working installation for an extraction that cannot succeed: the
+    # source files are only available when the Workshop Tools DLC is installed.
+    missing = [path for path in constants.dota_tools_paths if not os.path.exists(path)]
+    if missing:
+        for path in missing:
+            output.add_text(f"Extraction of {path} failed", msg_type="error")
+        output.add_text(
+            "Workshop Tools were not touched because their source files are missing.",
+            msg_type="warning",
+        )
+        return False
+
     fs.remove_path(base.rescomp_override_dir)
     fails = 0
 

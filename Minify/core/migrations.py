@@ -126,17 +126,23 @@ class Migrations:
         if states.get("stale_rescomproot_migrated"):
             return
 
-        try:
-            fs.remove_path(base.rescomp_override_dir)
-            output.add_text("Removed outdated Workshop Tools installation (missing smartprops.dll)")
-        except Exception as e:
-            log.write_warning(f"Failed to remove outdated Workshop Tools installation: {e}")
+        # Re-extracting is only possible while the Workshop Tools sources are present.
+        # Deleting the old installation first would leave the user with nothing at all.
+        if not all(os.path.exists(path) for path in constants.dota_tools_paths):
+            log.write_warning(
+                "Kept outdated Workshop Tools installation: their source files are missing, "
+                "so they cannot be re-extracted automatically"
+            )
             return
 
-        if all(os.path.exists(path) for path in constants.dota_tools_paths):
-            import helper
+        import helper
 
+        output.add_text("Replacing outdated Workshop Tools installation (missing smartprops.dll)")
+        try:
             helper.extract_workshop_tools()
+        except Exception as e:
+            log.write_warning(f"Failed to re-extract Workshop Tools: {e}")
+            return
 
         constants.recalc_rescomp_dirs()
         utils.write_states("stale_rescomproot_migrated", True)

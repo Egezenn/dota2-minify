@@ -66,6 +66,16 @@ If you have older hardware, these dependencies may not be compatible. Below is a
 - **Other**
   - Wine
 
+## Updating
+
+Updates are applied **in place**, like any other program update: your `config` (settings, enabled mods, Steam ID, ...), your `mods` folder (including mods you installed yourself and your edits to `Random Tweaks/styling.css`), your `logs` and `cache`, plus everything Minify downloaded (Source2Viewer-CLI, ripgrep and Workshop Tools) is kept.
+
+- The launcher picks the package that matches your installation: `Minify-Setup-*.exe` for an installed copy, `Minify-Portable-*.exe` for the portable one and the `.zip` for Linux. Using the wrong one would install a second, empty copy next to the running one.
+- Portable builds are meant to be disposable: every release installs into its own `Dota2-Minify-Portable-<version>` folder, so nothing is carried over. Copy `config` and `mods` across yourself if you want to keep your setup.
+- Mods you added yourself are never touched by the update. Files that ship with a release (`manifest.json`, scripts, built-in styling) are refreshed, except `Random Tweaks/styling.css` which is meant to be edited by you.
+- If an older version left a `mods_old_<timestamp>` folder behind, Minify offers to import it on the next start. Importing is non-destructive: a mod that already exists is kept as `mods/_legacy_backup/<timestamp>/<mod>` instead of being deleted. Nothing is removed until you explicitly pick **Discard**.
+- Uninstalling asks whether to delete your mods, settings, logs and downloaded tools as well (**yes** is the default). Answering **No** keeps them for a future reinstall. An unattended uninstall (`/VERYSILENT`) cannot ask and removes them, like before.
+
 ## Incompatibilities with other software
 
 Minify doesn't touch internal engine files or do anything spooky. If there is an issue, bother them about it.

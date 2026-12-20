@@ -109,6 +109,7 @@ declare global {
         download_workshop_tools?: () => Promise<boolean>;
         get_legacy_mods?: () => Promise<string[]>;
         import_legacy_mods?: (import_mods?: boolean) => Promise<Record<string, any>>;
+        get_install_kind?: () => Promise<"installed" | "portable" | "source" | string>;
         get_plugin_tabs?: () => Promise<
           Array<{
             id: string;
