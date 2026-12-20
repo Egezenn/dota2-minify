@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from core import fs, utils
+from core import base, fs, utils
 
 
 class _FakeResponse:
@@ -65,12 +65,14 @@ def test_extract_archive_skips_entries_outside_the_target(tmp_path):
     extract_dir = tmp_path / "out"
     extract_dir.mkdir()
 
-    assert fs.extract_archive(str(archive), str(extract_dir)) is True
+    # The safe entries are still extracted, but a partial result must not be reported as
+    # success: callers replace an installed mod with whatever lands on disk.
+    assert fs.extract_archive(str(archive), str(extract_dir)) is False
     assert (extract_dir / "nested" / "ok.txt").read_text() == "ok"
     assert not (tmp_path / "escaped.txt").exists()
 
 
-def test_restore_directory_keeps_backup_when_move_fails(tmp_path, monkeypatch):
+def test_restore_directory_keeps_backup_when_copy_fails(tmp_path, monkeypatch):
     source = tmp_path / "fonts"
     backup = tmp_path / "backup" / "fonts"
     source.mkdir()
@@ -78,18 +80,20 @@ def test_restore_directory_keeps_backup_when_move_fails(tmp_path, monkeypatch):
     (source / "mod_font.ttf").write_bytes(b"mod")
     (backup / "original.ttf").write_bytes(b"original")
 
-    def failing_move(src, dst):
-        # `move_path` reports nothing on failure: the file simply stays where it is.
-        if src.endswith("original.ttf"):
-            return
-        Path(src).rename(dst)
+    def failing_copy(src, dst, *args, **kwargs):
+        raise OSError("locked")
 
-    monkeypatch.setattr(fs, "move_path", failing_move)
+    monkeypatch.setattr(fs.shutil, "copy2", failing_copy)
 
-    fs.restore_directory(str(source), str(backup))
+    assert fs.restore_directory(str(source), str(backup)) is False
 
-    # The only remaining copy must survive.
+    # The only remaining copy must survive, and a retry has to be able to finish the job.
     assert (backup / "original.ttf").read_bytes() == b"original"
+
+    monkeypatch.undo()
+    assert fs.restore_directory(str(source), str(backup)) is True
+    assert (source / "original.ttf").read_bytes() == b"original"
+    assert not backup.exists()
 
 
 def test_restore_directory_removes_empty_backup(tmp_path):
@@ -103,6 +107,20 @@ def test_restore_directory_removes_empty_backup(tmp_path):
 
     assert (source / "original.ttf").read_bytes() == b"original"
     assert not backup.exists()
+
+
+def test_read_states_ignores_non_object_root(tmp_path, monkeypatch):
+    """A truncated or hand-edited states.json must not make every write crash."""
+    states_file = tmp_path / "cache" / "states.json"
+    states_file.parent.mkdir(parents=True)
+    monkeypatch.setattr(base, "states_file_dir", str(states_file))
+
+    for content in ("[]", "null"):
+        states_file.write_text(content, encoding="utf-8")
+        assert utils.read_states() == {}
+
+        utils.write_states("legacy_mods_handled", ["mods_old_1"])
+        assert utils.read_states() == {"legacy_mods_handled": ["mods_old_1"]}
 
 
 def test_get_state_survives_non_dict_section(monkeypatch):
@@ -125,6 +143,9 @@ def test_create_debug_zip_uses_relative_paths(tmp_path, monkeypatch):
     monkeypatch.setattr(base, "mods_config_dir", str(tmp_path / "config" / "mods.json"))
     monkeypatch.setattr(base, "logs_dir", str(tmp_path / "logs"))
     monkeypatch.setattr(base, "HEADLESS", True)
+    # Windows adds `diag.txt`; the path layout is what this test is about, so pin the
+    # platform to keep the expected set identical everywhere.
+    monkeypatch.setattr(base, "is_win", False)
     monkeypatch.setattr(fs, "open_thing", lambda *args, **kwargs: None)
 
     log.create_debug_zip()

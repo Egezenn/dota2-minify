@@ -137,29 +137,41 @@ def backup_directory(source: str, backup: str):
         move_path(os.path.join(source, name), os.path.join(backup, name))
 
 
-def restore_directory(source: str, backup: str):
-    """Restore contents from backup into source, then remove backup."""
+def restore_directory(source: str, backup: str) -> bool:
+    """Restore contents from backup into source, then remove backup.
+
+    Items are copied rather than moved: the backup stays complete until everything is
+    back in place, so a retry (a mod uninstall can run more than once) restores the
+    whole set again instead of deleting originals that an earlier attempt already
+    moved out of the backup.
+    """
     if not os.path.exists(backup):
-        return
+        return False
     for name in os.listdir(source):
         remove_path(os.path.join(source, name))
-    for name in os.listdir(backup):
-        move_path(os.path.join(backup, name), os.path.join(source, name))
 
-    # `move_path` swallows errors: if anything is left behind, the backup is the only
-    # copy of those files and must not be deleted.
-    try:
-        remaining = os.listdir(backup)
-    except OSError:
-        return
-    if remaining:
-        log.write_warning(f"Could not restore {len(remaining)} item(s) from {backup}; keeping the backup")
-        return
+    failed = 0
+    for name in os.listdir(backup):
+        original = os.path.join(backup, name)
+        target = os.path.join(source, name)
+        try:
+            if os.path.isdir(original):
+                shutil.copytree(original, target, dirs_exist_ok=True)
+            else:
+                shutil.copy2(original, target)
+        except (OSError, shutil.Error):
+            failed += 1
+            log.write_warning(f"Could not restore {target}")
+
+    if failed:
+        log.write_warning(f"Kept {backup}: {failed} item(s) could not be restored")
+        return False
 
     remove_path(backup)
     parent = os.path.dirname(backup)
     if os.path.exists(parent) and not os.listdir(parent):
         remove_path(parent)
+    return True
 
 
 def download_file(
@@ -269,6 +281,9 @@ def extract_archive(archive_path: str, extract_dir: str = ".", target_file: Opti
     If target_file is provided, extracts only that file (or directory structure leading to it).
     """
 
+    # Callers treat True as "the archive is fully on disk" (e.g. a plugin replaces the
+    # installed mod with the extracted folder), so a partial extraction must not pass.
+    skipped = 0
     try:
         if archive_path.endswith(".zip"):
             with zipfile.ZipFile(archive_path) as zip_ref:
@@ -279,14 +294,19 @@ def extract_archive(archive_path: str, extract_dir: str = ".", target_file: Opti
                     for member in zip_ref.infolist():
                         if not _is_safe_archive_member(extract_dir_abs, member.filename):
                             output.add_text(f"Skipped unsafe archive entry: {member.filename}", msg_type="warning")
+                            skipped += 1
                             continue
                         zip_ref.extract(member, path=extract_dir)
         elif archive_path.endswith((".tar.gz", ".tgz")):
             with tarfile.open(archive_path, "r:gz") as tar:
                 extract_dir_abs = os.path.abspath(extract_dir)
-                safe_members = [
-                    member for member in tar.getmembers() if _is_safe_archive_member(extract_dir_abs, member.name)
-                ]
+                safe_members = []
+                for member in tar.getmembers():
+                    if _is_safe_archive_member(extract_dir_abs, member.name):
+                        safe_members.append(member)
+                    else:
+                        output.add_text(f"Skipped unsafe archive entry: {member.name}", msg_type="warning")
+                        skipped += 1
 
                 if target_file:
                     try:
@@ -305,6 +325,9 @@ def extract_archive(archive_path: str, extract_dir: str = ".", target_file: Opti
                         tar.extractall(path=extract_dir, members=safe_members)
         else:
             output.add_text(f"Unsupported archive format: {archive_path}", msg_type="error")
+            return False
+        if skipped:
+            output.add_text(f"Extraction incomplete: {skipped} archive entry/entries were refused", msg_type="error")
             return False
         return True
     except Exception as e:

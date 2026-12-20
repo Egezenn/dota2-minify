@@ -17,7 +17,10 @@ def read_states() -> dict:
     if os.path.exists(base.states_file_dir):
         try:
             with open_utf8R(base.states_file_dir) as f:
-                return json.load(f)
+                states = json.load(f)
+            # A hand-edited or truncated file can hold a list or `null`; callers expect
+            # an object and `write_states` assigns keyed values into it.
+            return states if isinstance(states, dict) else {}
         except (json.JSONDecodeError, OSError):
             return {}
     return {}

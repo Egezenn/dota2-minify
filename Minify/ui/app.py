@@ -265,12 +265,16 @@ class Api:
         return helper.extract_workshop_tools()
 
     def _pending_legacy_mod_dirs(self) -> List[Path]:
-        """Lists `mods_old_*` backup folders left behind by older installers."""
+        """Lists `mods_old_*` backup folders left behind by older installers, newest first.
+
+        The folder name embeds the timestamp of the update that created it, so the newest
+        backup holds the most recent copy of a mod and must win over older ones.
+        """
         states = utils.read_states()
         handled = states.get("legacy_mods_handled") if isinstance(states, dict) else None
-        handled = handled if isinstance(handled, list) else []
+        handled = [name for name in handled if isinstance(name, str)] if isinstance(handled, list) else []
         try:
-            candidates = sorted(Path(base.base_dir).glob("mods_old_*"))
+            candidates = sorted(Path(base.base_dir).glob("mods_old_*"), reverse=True)
         except OSError:
             return []
         return [path for path in candidates if path.is_dir() and path.name not in handled]
@@ -314,20 +318,31 @@ class Api:
 
             for source in children:
                 destination = mods_dir / source.name
+                entry = f"{backup_dir.name}/{source.name}"
+                is_collision = destination.exists()
                 try:
-                    if not import_mods:
-                        fs.remove_path(str(source))
-                        removed.append(f"{backup_dir.name}/{source.name}")
-                    elif destination.exists():
+                    if is_collision:
+                        # Parked instead of deleted: the offer only lists the mods that do
+                        # not collide, so the user never agreed to lose these.
                         target = mods_dir / LEGACY_BACKUP_DIR_NAME / backup_dir.name / source.name
                         fs.create_dirs(str(target.parent))
                         fs.move_path(str(source), str(target))
-                        backed_up.append(f"{backup_dir.name}/{source.name}")
-                    else:
+                        backed_up.append(entry)
+                    elif import_mods:
                         fs.move_path(str(source), str(destination))
-                        migrated.append(source.name)
+                        if source.exists():
+                            # `move_path` swallows errors: keep the folder for the next start.
+                            backed_up.append(entry)
+                        else:
+                            migrated.append(source.name)
+                    else:
+                        fs.remove_path(str(source))
+                        if source.exists():
+                            backed_up.append(entry)
+                        else:
+                            removed.append(entry)
                 except OSError:
-                    backed_up.append(f"{backup_dir.name}/{source.name}")
+                    backed_up.append(entry)
 
             # Only forget the backup folder once nothing is left inside it, otherwise
             # keep offering the leftovers on the next start instead of losing them.
@@ -340,7 +355,7 @@ class Api:
         if handled:
             states = utils.read_states()
             previous = states.get("legacy_mods_handled") if isinstance(states, dict) else None
-            previous = previous if isinstance(previous, list) else []
+            previous = [name for name in previous if isinstance(name, str)] if isinstance(previous, list) else []
             utils.write_states("legacy_mods_handled", sorted({*previous, *handled}))
 
         return {"migrated": migrated, "backed_up": backed_up, "removed": removed}
