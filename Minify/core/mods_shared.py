@@ -12,6 +12,10 @@ visually_available_mods = []
 mod_dependencies_list = []
 mod_conflicts_list = []
 
+# Populated during the patch loop for scripts that run after decompilation.
+active_mods: dict[str, dict] = {}
+HOME_MENU = "#HomeMenu"
+
 CATEGORY_CONFLICTS = [
     "announcers",
     "backgrounds",

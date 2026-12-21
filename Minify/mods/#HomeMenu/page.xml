@@ -1,0 +1,100 @@
+<root>
+    <RadioButton id="TopBarMinify" class="TopBarMenuItem" onactivate="MinifyOpenPage();" ondeselect="MinifyClosePage();">
+        <Label class="TitleFont" text="Minify" />
+    </RadioButton>
+    <Panel id="MinifyDashboardPage" class="DashboardPage" oncancel="MinifyBackToDashboard();">
+        <Panel class="MinifyBackdrop" hittest="false" />
+        <Panel class="MinifyBackdropShade" hittest="false" />
+        <Panel class="MinifyCanvas">
+            <Panel class="MinifyBody">
+                <Panel class="MinifyMain">
+                    <Panel class="MinifyFrame MinifyHero">
+                        <Panel class="MinifyHeroArt" hittest="false" />
+                        <Panel class="MinifyHeroShade" hittest="false" />
+                        <Panel class="MinifyBrand">
+                            <Image class="MinifyLogo" src="file://{images}/minify/logo.png" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                            <Label class="TitleFont MinifyHeroTitle" text="Dota 2 Minify" />
+                        </Panel>
+                        <Label class="MinifyHeroDescription" text="All your Dota mods in one place." />
+                        <Panel class="MinifyActions">
+                            <Button class="ButtonBevel Green MinifyAction" onactivate="ExternalBrowserGoToURL( 'https://egezenn.github.io/dota2-minify/mods.html' );">
+                                <Label text="Browse mods" hittest="false" />
+                            </Button>
+                            <Button class="ButtonBevel MinifyAction MinifySecond" onactivate="ExternalBrowserGoToURL( 'https://egezenn.github.io/dota2-minify/community.html' );">
+                                <Label text="Community mods" hittest="false" />
+                            </Button>
+                        </Panel>
+                    </Panel>
+                    <Panel class="MinifyLower">
+                        <Panel class="MinifyFrame MinifyNews">
+                            <Panel class="MinifyIllustration">
+                                <Panel class="MinifyCardArt" hittest="false" />
+                                <Panel class="MinifyFade" hittest="false" />
+                                <Label class="TitleFont MinifyHeading" text="Changelog" />
+                            </Panel>
+                            <Panel id="MinifyReleases" />
+                            <Panel class="MinifyActions">
+                                <Button class="ButtonBevel MinifyAction" onactivate="ExternalBrowserGoToURL( 'https://github.com/Egezenn/dota2-minify/releases' );">
+                                    <Label text="All releases" hittest="false" />
+                                </Button>
+                                <Button class="ButtonBevel MinifyAction MinifySecond" onactivate="ExternalBrowserGoToURL( 'https://egezenn.github.io/dota2-minify/' );">
+                                    <Label text="Get Minify" hittest="false" />
+                                </Button>
+                            </Panel>
+                        </Panel>
+                        <Panel class="MinifyResources">
+                            <Panel class="MinifyFrame MinifyGuides">
+                                <Panel class="MinifyIllustration">
+                                    <Panel class="MinifyCardArt" hittest="false" />
+                                    <Panel class="MinifyFade" hittest="false" />
+                                    <Label class="TitleFont MinifyHeading" text="Wiki &amp; guides" />
+                                </Panel>
+                                <Label class="MinifyCopy" text="Learn how to use workshop tools and Minify together." />
+                                <Panel class="MinifyActions">
+                                    <Button class="ButtonBevel MinifyAction" onactivate="ExternalBrowserGoToURL( 'https://egezenn.github.io/dota2-minify/wiki/' );">
+                                        <Label text="Read the wiki" hittest="false" />
+                                    </Button>
+                                    <Button class="ButtonBevel MinifyAction MinifySecond" onactivate="ExternalBrowserGoToURL( 'https://egezenn.github.io/dota2-minify/wiki/#/troubleshooting_faq' );">
+                                        <Label text="Troubleshoot" hittest="false" />
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                            <Panel class="MinifyFrame MinifySupport">
+                                <Panel class="MinifyIllustration">
+                                    <Panel class="MinifyCardArt" hittest="false" />
+                                    <Panel class="MinifyTreasure" hittest="false" />
+                                    <Panel class="MinifyFade" hittest="false" />
+                                    <Label class="TitleFont MinifyHeading" text="Support Minify" />
+                                </Panel>
+								<Label class="MinifyCopy" text="Support Egezenn and the development of Minify." />                                <Panel class="MinifyActions">
+                                    <Button class="ButtonBevel MinifyAction" onactivate="ExternalBrowserGoToURL( 'https://github.com/sponsors/Egezenn' );">
+                                        <Label text="GitHub Sponsors" hittest="false" />
+                                    </Button>
+                                    <Button class="ButtonBevel MinifyAction MinifySecond" onactivate="ExternalBrowserGoToURL( 'https://buymeacoffee.com/egezenn' );">
+                                        <Label text="Buy me a coffee" hittest="false" />
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                    </Panel>
+                </Panel>
+                <Panel class="MinifyFrame MinifySidebar">
+                    <Panel class="MinifySidebarHeader">
+                        <Label class="TitleFont MinifyHeading" text="Installed mods" />
+                        <Label id="MinifyCount" />
+                    </Panel>
+                    <Panel id="MinifyInstalledModList" />
+                </Panel>
+            </Panel>
+            <Panel class="MinifyFooter">
+                <Label class="MinifyCredits" text="Built by Egezenn and contributors. Dota artwork by Valve." />
+                <Panel class="MinifyFooterLinks">
+                    <TextButton class="MinifyFooterLink" text="GitHub" onactivate="ExternalBrowserGoToURL( 'https://github.com/Egezenn/dota2-minify' );" />
+                    <TextButton class="MinifyFooterLink" text="Discord" onactivate="ExternalBrowserGoToURL( 'https://discord.com/invite/9867CPv7cy' );" />
+                    <TextButton class="MinifyFooterLink" text="Report an issue" onactivate="ExternalBrowserGoToURL( 'https://github.com/Egezenn/dota2-minify/issues/new/choose' );" />
+                    <TextButton class="MinifyFooterLink" text="Project credits" onactivate="ExternalBrowserGoToURL( 'https://github.com/Egezenn/dota2-minify#special-thanks-to' );" />
+                </Panel>
+            </Panel>
+        </Panel>
+    </Panel>
+</root>
